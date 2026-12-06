@@ -34,6 +34,12 @@
     $$(".reveal").forEach(el => io.observe(el));
   } else $$(".reveal").forEach(el => el.classList.add("in"));
 
+  /* Floating nav appears once the hero (which holds the main nav) leaves the screen */
+  const fnav = $("#nav"), heroEl = $("#top");
+  if (fnav && heroEl && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => fnav.classList.toggle("on", !e.isIntersecting), { threshold: .08 }).observe(heroEl);
+  }
+
   /* Hidden-cost calculator */
   const fmt = n => Math.round(n).toLocaleString("pt-PT").replace(/ |\./g, " ");
   const calc = $("#calc");

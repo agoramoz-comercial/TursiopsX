@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
   <link rel="stylesheet" href="assets/css/landing.css">
   <script>document.documentElement.classList.replace('no-js','js');</script>
   <script src="assets/js/config.js"></script>
@@ -28,15 +28,15 @@
 <body>
 <a class="skip" href="#main">Saltar para o conteúdo</a>
 
-<header class="nav" id="nav">
-  <div class="wrap nav__in">
+<header class="nav nav--float" id="nav" aria-label="Navegação">
+  <div class="nav__in">
     <a class="logo" href="#top" aria-label="TursiopsX — início">Tursiops<span>X</span></a>
-    <nav class="nav__links" aria-label="Navegação principal">
-      <a href="#plataforma">Plataforma</a>
-      <a href="#modulos">Módulos</a>
-      <a href="#mocambique">Moçambique</a>
-      <a href="#pacotes">Pacotes</a>
-    </nav>
+    <nav class="nav__links" aria-label="Navegação (fixa)">
+          <a href="#plataforma">Plataforma</a>
+          <a href="#modulos">Módulos</a>
+          <a href="#mocambique">Moçambique</a>
+          <a href="#pacotes">Pacotes</a>
+        </nav>
     <a class="btn btn--sm" href="#demo" data-track="nav_demo">Agendar Demonstração</a>
   </div>
 </header>
@@ -49,10 +49,16 @@
     <div class="hero-card">
       <div class="hero-card__glow" aria-hidden="true"></div>
       <div class="hero-card__reeds" aria-hidden="true"></div>
-      <div class="hero-card__top">
-        <span class="tagpill">RH · Payroll · Compliance</span>
-        <span class="hero-card__brand logo">Tursiops<span>X</span></span>
-      </div>
+      <header class="hero-card__top">
+        <a class="logo hero-logo" href="#top" aria-label="TursiopsX — início">Tursiops<span>X</span></a>
+        <nav class="nav__links" aria-label="Navegação principal">
+          <a href="#plataforma">Plataforma</a>
+          <a href="#modulos">Módulos</a>
+          <a href="#mocambique">Moçambique</a>
+          <a href="#pacotes">Pacotes</a>
+        </nav>
+        <a class="btn btn--sm" href="#demo" data-track="hero_nav_demo">Agendar Demonstração</a>
+      </header>
       <h1 class="hero__title" id="hero-title">O Sistema Operativo de RH criado para Moçambique</h1>
       <p class="lede">Automatize recrutamento, contratos, férias, salários, INSS, IRPS, avaliação de desempenho e gestão de colaboradores numa única plataforma integrada com IA.</p>
       <div class="ctas">
@@ -128,103 +134,76 @@
   <div class="wrap">
     <p class="eyebrow">A plataforma</p>
     <h2 class="h2" id="plat-title">Conheça o sistema que faz <span class="grad">o trabalho pesado</span> por si.</h2>
-    <div class="steps">
-      <div class="step reveal"><span class="num">01</span><h3>Centralize</h3><p>Colaboradores, contratos e documentos num único registo.</p></div>
-      <div class="step reveal"><span class="num">02</span><h3>Automatize</h3><p>Payroll, INSS, IRPS, férias e faltas processados sem folhas de cálculo.</p></div>
-      <div class="step reveal"><span class="num">03</span><h3>Cumpra</h3><p>Alertas de conformidade e relatórios prontos para auditoria.</p></div>
-      <div class="step reveal"><span class="num">04</span><h3>Decida</h3><p>Analytics e IA para decidir sobre pessoas com dados.</p></div>
-    </div>
     <div class="cz reveal" id="cz" aria-roledescription="carrossel" aria-label="Módulos da plataforma TursiopsX">
       <div class="cz-bg" aria-hidden="true"><div class="cz-glow"></div><div class="cz-reeds"></div></div>
-      <div class="cz-bar" aria-hidden="true">
-        <span class="cz-ico">⋮⋮</span><span class="cz-ico">‹</span><span class="cz-ico">›</span>
-        <span class="cz-url">🔒 app.tursiopsx.online · Plataforma</span>
-        <span class="cz-ico">＋</span><span class="cz-ico">⇪</span>
-      </div>
-      <div class="cz-rail" aria-hidden="true"><span>⌂</span><span>♡</span><span>◎</span></div>
-      <span class="tag cz-tag">Demonstração sintética · dados fictícios</span>
       <div class="cz-stage" tabindex="0" aria-live="polite">
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="1 de 7: Tursiops People" data-i="0">
-            <div class="cz-visual v0">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-list"><p><i>AM</i>Ana Mussa<em>Operações</em></p><p><i>JC</i>João Cossa<em>Logística</em></p><p><i>FN</i>Fátima Nhaca<em>Comercial</em></p><p><i>LM</i>Luís Macuácua<em>Finanças</em></p></div>
+            <div class="cz-visual v0"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops People</h3><span class="cz-count">1 / 7</span></div>
               <p class="cz-desc">Registo único de cada colaborador: dados, documentos, contratos, férias e histórico, acessível por filial e por cidade.</p>
-              <p class="cz-meta">◉ 184 colaboradores · 3 filiais</p>
+              <p class="cz-meta">◉ Pessoas · Documentos · Histórico</p>
             </div>
             <span class="cz-label">Tursiops People<small>Pessoas</small></span>
           </article>
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="2 de 7: Tursiops Pay" data-i="1">
-            <div class="cz-visual v1">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-pay"><small>Folha salarial</small><b>3 912 480<sub>MZN</sub></b><div class="v-spark"><i style="--h:30%"></i><i style="--h:45%"></i><i style="--h:38%"></i><i style="--h:60%"></i><i style="--h:52%"></i><i style="--h:72%"></i><i style="--h:66%"></i><i style="--h:88%"></i><i style="--h:80%"></i><i style="--h:100%"></i></div><p><span>INSS ✓</span><span>IRPS ✓</span><span>Recibos ✓</span></p></div>
+            <div class="cz-visual v1"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops Pay</h3><span class="cz-count">2 / 7</span></div>
               <p class="cz-desc">Folha salarial com INSS e IRPS calculados automaticamente, recibos gerados e guias prontas a submeter.</p>
-              <p class="cz-meta">◉ Novembro · pronto para aprovação</p>
+              <p class="cz-meta">◉ INSS · IRPS · Recibos</p>
             </div>
             <span class="cz-label">Tursiops Pay<small>Payroll</small></span>
           </article>
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="3 de 7: Tursiops Contracts" data-i="2">
-            <div class="cz-visual v2">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-doc"><span></span><span></span><span class="s"></span><span></span><span class="s"></span><svg viewBox="0 0 120 30" aria-hidden="true"><path d="M4 22c10-14 18 6 26-6s14 10 24-2 18 8 30-4 20 6 32 0" fill="none" stroke="#fff" stroke-width="2"/></svg><b>Assinado</b></div>
+            <div class="cz-visual v2"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops Contracts</h3><span class="cz-count">3 / 7</span></div>
               <p class="cz-desc">Modelos alinhados com a Lei do Trabalho 13/2023, assinatura digital e alertas antes de cada contrato expirar.</p>
-              <p class="cz-meta">◉ 3 contratos a expirar em 30 dias</p>
+              <p class="cz-meta">◉ Lei do Trabalho 13/2023 · Assinatura digital</p>
             </div>
             <span class="cz-label">Tursiops Contracts<small>Contratos</small></span>
           </article>
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="4 de 7: Tursiops Recruit" data-i="3">
-            <div class="cz-visual v3">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-kanban"><div><small>Triagem</small><i></i><i></i><i></i></div><div><small>Entrevista</small><i></i><i class="hot"></i></div><div><small>Oferta</small><i class="hot"></i></div></div>
+            <div class="cz-visual v3"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops Recruit</h3><span class="cz-count">4 / 7</span></div>
               <p class="cz-desc">Pipeline de candidatos, banco de talentos e score objectivo para cada vaga, sem perder histórico.</p>
-              <p class="cz-meta">◉ 12 de 20 vagas preenchidas</p>
+              <p class="cz-meta">◉ Pipeline · Banco de talentos · Score</p>
             </div>
             <span class="cz-label">Tursiops Recruit<small>Recrutamento</small></span>
           </article>
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="5 de 7: Tursiops AI" data-i="4">
-            <div class="cz-visual v4">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-chat"><p class="q">Quem corre risco de sair?</p><p class="a">4 colaboradores na Logística (Beira) apresentam sinais de risco.</p><p class="q">E o custo das faltas?</p></div>
+            <div class="cz-visual v4"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops AI</h3><span class="cz-count">5 / 7</span></div>
               <p class="cz-desc">Um Director de RH digital: pergunte porque subiu a rotatividade ou quem corre risco de sair, e receba respostas em segundos.</p>
-              <p class="cz-meta">◉ Respostas com base nos seus dados</p>
+              <p class="cz-meta">◉ Perguntas em linguagem natural</p>
             </div>
             <span class="cz-label">Tursiops AI<small>IA</small></span>
           </article>
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="6 de 7: Tursiops Analytics" data-i="5">
-            <div class="cz-visual v5">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-chart"><svg viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9b8ff" stop-opacity=".6"/><stop offset="1" stop-color="#d9b8ff" stop-opacity="0"/></linearGradient></defs><path d="M0 70 L25 60 L50 64 L75 44 L100 50 L125 30 L150 36 L175 18 L200 22 L200 90 L0 90Z" fill="url(#vg)"/><path d="M0 70 L25 60 L50 64 L75 44 L100 50 L125 30 L150 36 L175 18 L200 22" fill="none" stroke="#fff" stroke-width="2"/></svg><b>7,8%</b></div>
+            <div class="cz-visual v5"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops Analytics</h3><span class="cz-count">6 / 7</span></div>
               <p class="cz-desc">Business Intelligence de RH: rotatividade, absentismo, custo por departamento e produtividade num só painel.</p>
-              <p class="cz-meta">◉ Rotatividade ▼ 2% em 12 meses</p>
+              <p class="cz-meta">◉ Rotatividade · Absentismo · Custos</p>
             </div>
             <span class="cz-label">Tursiops Analytics<small>Analytics</small></span>
           </article>
           <article class="cz-card" role="group" aria-roledescription="slide" aria-label="7 de 7: Tursiops Compliance" data-i="6">
-            <div class="cz-visual v6">
-              <span class="cz-expand" aria-hidden="true">⤢ Expandir</span><span class="cz-more" aria-hidden="true">···</span>
-              <div class="v-check"><p class="ok">INSS submetido</p><p class="ok">IRPS calculado</p><p class="ok">Salário mínimo sectorial</p><p class="warn">Horas extra acima do limite · 2</p></div>
+            <div class="cz-visual v6"><span class="cz-orb"></span><span class="cz-ribs"></span>
             </div>
             <div class="cz-body">
               <div class="cz-head"><h3>Tursiops Compliance</h3><span class="cz-count">7 / 7</span></div>
               <p class="cz-desc">Monitorização contínua de INSS, IRPS, salários mínimos sectoriais, horas extra e prazos legais.</p>
-              <p class="cz-meta">◉ 2 alertas · 0 multas</p>
+              <p class="cz-meta">◉ INSS · IRPS · Salário mínimo · Horas extra</p>
             </div>
             <span class="cz-label">Tursiops Compliance<small>Compliance</small></span>
           </article>
@@ -232,7 +211,7 @@
       <div class="cz-dock">
         <button type="button" class="cz-nav" data-dir="-1" aria-label="Módulo anterior">‹</button>
         <span class="cz-thumb" aria-hidden="true"></span>
-        <div class="cz-now"><b id="cz-title">Tursiops People</b><small id="cz-sub">184 colaboradores · 3 filiais</small></div>
+        <div class="cz-now"><b id="cz-title">Tursiops People</b><small id="cz-sub">Pessoas · Documentos · Histórico</small></div>
         <button type="button" class="cz-nav" data-dir="1" aria-label="Módulo seguinte">›</button>
       </div>
       <div class="cz-dots" role="tablist"><button type="button" role="tab" aria-label="Ir para Tursiops People" data-go="0"></button><button type="button" role="tab" aria-label="Ir para Tursiops Pay" data-go="1"></button><button type="button" role="tab" aria-label="Ir para Tursiops Contracts" data-go="2"></button><button type="button" role="tab" aria-label="Ir para Tursiops Recruit" data-go="3"></button><button type="button" role="tab" aria-label="Ir para Tursiops AI" data-go="4"></button><button type="button" role="tab" aria-label="Ir para Tursiops Analytics" data-go="5"></button><button type="button" role="tab" aria-label="Ir para Tursiops Compliance" data-go="6"></button></div>
