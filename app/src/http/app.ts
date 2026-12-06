@@ -8,8 +8,9 @@ import { enforcePolicyRegistration } from './policy.js';
 import { authRoutes } from './routes/auth.js';
 import { userRoutes } from './routes/users.js';
 import { auditRoutes } from './routes/audit.js';
+import { peopleRoutes } from './routes/people.js';
 
-export interface AppOptions { db: Db; cookieSecure: boolean; logger?: boolean }
+export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; logger?: boolean }
 
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -54,5 +55,6 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
   authRoutes(app, o);
   userRoutes(app, o);
   auditRoutes(app, o);
+  peopleRoutes(app, o);
   return app;
 }

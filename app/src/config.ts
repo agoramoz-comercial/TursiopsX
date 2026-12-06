@@ -4,6 +4,7 @@ const Env = z.object({
   DATABASE_URL: z.string().url(),
   PORT: z.coerce.number().int().default(3000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  FIELD_KEY: z.string().min(40, 'FIELD_KEY: 32 bytes em base64'),
   COOKIE_SECURE: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
 });
 export type Config = z.infer<typeof Env>;

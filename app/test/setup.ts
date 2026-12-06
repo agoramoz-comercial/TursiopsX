@@ -22,7 +22,7 @@ export async function freshDb(): Promise<{ db: Db; adminUrl: string; dbName: str
   const url = (user: string) => { const x = new URL(u); x.username = user; x.password = PW; x.pathname = '/' + dbName; return x.toString(); };
   // citext requer superutilizador em algumas instalações: cria-a antes como admin
   const s = new pg.Client({ connectionString: (() => { const x = new URL(u); x.pathname = '/' + dbName; return x.toString(); })() });
-  await s.connect(); await s.query('create extension if not exists citext'); await s.end();
+  await s.connect(); await s.query('create extension if not exists citext'); await s.query('create extension if not exists btree_gist'); await s.end();
   await migrate(url('tx_owner'));
   return { db: createPool(url('tx_app')), adminUrl: (() => { const x = new URL(u); x.pathname = '/' + dbName; return x.toString(); })(), dbName };
 }
@@ -35,8 +35,8 @@ export async function dropDb(dbName: string) {
 export class Client {
   cookie = '';
   constructor(public app: FastifyInstance) {}
-  async req(method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, opts: { csrf?: boolean } = {}) {
-    const headers: Record<string, string> = {};
+  async req(method: 'GET' | 'POST' | 'PUT' | 'PATCH', url: string, body?: unknown, opts: { csrf?: boolean; headers?: Record<string, string> } = {}) {
+    const headers: Record<string, string> = { ...opts.headers };
     if (this.cookie) headers.cookie = this.cookie;
     if (opts.csrf !== false && method !== 'GET') headers['x-tx-request'] = '1';
     const r = await this.app.inject({ method, url, payload: body as object, headers });
@@ -51,7 +51,7 @@ export class Client {
 export const PASS = 'Correct-Horse-Battery-9';
 export const code = (secret: string, offset = 0) => totp(secret, stepAt() + offset);
 
-export async function makeApp(db: Db) { return buildApp({ db, cookieSecure: false, logger: !!process.env.TEST_LOG }); }
+export async function makeApp(db: Db) { return buildApp({ db, cookieSecure: false, fieldKey: Buffer.alloc(32, 7).toString('base64'), logger: !!process.env.TEST_LOG }); }
 
 /** Cria organização + admin com MFA activo e sessão verificada. */
 export async function adminWithMfa(app: FastifyInstance, org: string, email: string) {
@@ -63,4 +63,16 @@ export async function adminWithMfa(app: FastifyInstance, org: string, email: str
   if (en.status !== 200) throw new Error('mfa enable failed ' + JSON.stringify(en.body));
   const me = (await c.req('GET', '/v1/me')).body;
   return { c, secret: s, userId: me.user.id as string, tenantId: me.tenant.id as string };
+}
+
+/** Login de um utilizador já criado + activação de MFA (necessária para acções privilegiadas). */
+export async function loginWithMfa(app: FastifyInstance, email: string) {
+  const c = new Client(app);
+  await c.req('POST', '/v1/auth/login', { email, password: PASS });
+  const s = (await c.req('POST', '/v1/auth/mfa/setup')).body.secret as string;
+  await c.req('POST', '/v1/auth/mfa/enable', { code: code(s) });
+  return c;
+}
+export async function login(app: FastifyInstance, email: string) {
+  const c = new Client(app); await c.req('POST', '/v1/auth/login', { email, password: PASS }); return c;
 }

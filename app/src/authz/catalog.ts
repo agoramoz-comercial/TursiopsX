@@ -26,7 +26,7 @@ type RoleDef = { name: string; grants: Partial<Record<Permission, Scope>> };
 export const SYSTEM_ROLES: Record<'admin' | 'hr' | 'manager' | 'employee' | 'auditor', RoleDef> = {
   admin: { name: 'Administrador', grants: {
     'tenant.read': 'tenant', 'tenant.configure': 'tenant', 'users.read': 'tenant', 'users.manage': 'tenant',
-    'roles.manage': 'tenant', 'audit.read': 'tenant', 'employee.read': 'tenant', 'leave.request': 'own',
+    'roles.manage': 'tenant', 'audit.read': 'tenant', 'employee.read': 'tenant', 'employee.manage': 'tenant', 'leave.request': 'own',
     'leave.approve': 'tenant', 'report.export': 'tenant' } },
   hr: { name: 'RH', grants: {
     'tenant.read': 'tenant', 'users.read': 'tenant', 'employee.read': 'tenant', 'employee.read_sensitive': 'tenant',
@@ -35,7 +35,7 @@ export const SYSTEM_ROLES: Record<'admin' | 'hr' | 'manager' | 'employee' | 'aud
   manager: { name: 'Gestor', grants: {
     'tenant.read': 'tenant', 'employee.read': 'team', 'leave.request': 'own', 'leave.approve': 'team', 'report.export': 'team' } },
   employee: { name: 'Colaborador', grants: { 'tenant.read': 'tenant', 'employee.read': 'own', 'leave.request': 'own' } },
-  auditor: { name: 'Auditor', grants: { 'tenant.read': 'tenant', 'users.read': 'tenant', 'audit.read': 'tenant' } },
+  auditor: { name: 'Auditor', grants: { 'tenant.read': 'tenant', 'users.read': 'tenant', 'audit.read': 'tenant', 'employee.read': 'own' } },
 };
 export type RoleKey = keyof typeof SYSTEM_ROLES;
 export const ROLE_KEYS = Object.keys(SYSTEM_ROLES) as RoleKey[];

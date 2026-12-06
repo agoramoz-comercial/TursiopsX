@@ -1,5 +1,8 @@
 import pg from 'pg';
 
+// datas laborais (date) chegam como 'AAAA-MM-DD', sem conversão de fuso horário
+pg.types.setTypeParser(1082, (v: string) => v);
+
 export type Db = pg.Pool;
 export type Tx = pg.PoolClient;
 
