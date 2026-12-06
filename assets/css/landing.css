@@ -933,3 +933,8 @@ html:not(.gsap-on) .timeline { --prog: 1; } html:not(.gsap-on) .timeline li::bef
 .dx-link span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: #A62BEB; }
 .dx-link:hover { border-color: #d9b8ff; transform: translateY(-2px); }
 .dx-nav[hidden] { display: none; }
+
+/* v8 — link para protótipo Essential */
+.plan__demo { display: block; margin-top: 12px; text-align: center; font-size: 14px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; }
+.plan__demo:hover { color: var(--ink); }
+.plan__demo small { opacity: .8; }
