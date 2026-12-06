@@ -12,7 +12,7 @@ import { peopleRoutes } from './routes/people.js';
 import { leaveRoutes } from './routes/leave.js';
 import { absenceRoutes } from './routes/absences.js';
 
-export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; logger?: boolean }
+export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; logger?: boolean; limits?: { loginPerIpPerMin?: number } }
 
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 

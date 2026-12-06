@@ -22,7 +22,7 @@ const BAD_LOGIN = () => new HttpError(401, 'invalid_credentials', 'Email ou pala
 
 export function authRoutes(app: FastifyInstance, o: AppOptions) {
   const { db } = o;
-  const ipLimit = new RateLimiter(20, 60_000), emailLimit = new RateLimiter(10, 15 * 60_000), mfaLimit = new RateLimiter(5, 5 * 60_000), signupLimit = new RateLimiter(5, 60 * 60_000);
+  const ipLimit = new RateLimiter(o.limits?.loginPerIpPerMin ?? 20, 60_000), emailLimit = new RateLimiter(10, 15 * 60_000), mfaLimit = new RateLimiter(5, 5 * 60_000), signupLimit = new RateLimiter(5, 60 * 60_000);
   const ctx = (req: FastifyRequest) => ({ ip: req.ip, requestId: req.id });
 
   const setCookie = (reply: FastifyReply, token: string) =>

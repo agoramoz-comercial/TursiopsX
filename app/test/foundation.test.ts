@@ -122,6 +122,13 @@ describe('autenticação e sessões', () => {
     for (let i = 0; i < 5; i++) await c.req('POST', '/v1/auth/login', { email, password: 'errada-errada-' + i });
     expect((await c.req('POST', '/v1/auth/login', { email, password: PASS })).status).toBe(401);
   });
+  it('rate limit por IP no login (429)', async () => {
+    const strict = await makeApp(db, { loginPerIpPerMin: 3 });
+    const c = new Client(strict); const st: number[] = [];
+    for (let i = 0; i < 4; i++) st.push((await c.req('POST', '/v1/auth/login', { email: 'ninguem' + i + '@x.example', password: 'errada-errada-1' })).status);
+    await strict.close();
+    expect(st).toEqual([401, 401, 401, 429]);
+  });
   it('logout revoga a sessão', async () => {
     const c = new Client(app);
     await A.c.req('POST', '/v1/users', { email: 'out@alfa.example', fullName: 'Conta Saída', roleKeys: ['employee'], initialPassword: PASS });

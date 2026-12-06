@@ -51,7 +51,7 @@ export class Client {
 export const PASS = 'Correct-Horse-Battery-9';
 export const code = (secret: string, offset = 0) => totp(secret, stepAt() + offset);
 
-export async function makeApp(db: Db) { return buildApp({ db, cookieSecure: false, fieldKey: Buffer.alloc(32, 7).toString('base64'), logger: !!process.env.TEST_LOG }); }
+export async function makeApp(db: Db, limits = { loginPerIpPerMin: 10_000 }) { return buildApp({ db, cookieSecure: false, limits, fieldKey: Buffer.alloc(32, 7).toString('base64'), logger: !!process.env.TEST_LOG }); }
 
 /** Cria organização + admin com MFA activo e sessão verificada. */
 export async function adminWithMfa(app: FastifyInstance, org: string, email: string) {
