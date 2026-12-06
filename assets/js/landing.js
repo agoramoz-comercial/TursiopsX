@@ -9,7 +9,7 @@
 
   /* Analytics */
   window.dataLayer = window.dataLayer || [];
-  let lastCta = null;
+  let lastCta = null, intent = "demo";
   function track(event, props = {}) {
     const e = { event, ...props, ts: new Date().toISOString(), path: location.pathname };
     window.dataLayer.push(e);
@@ -23,7 +23,10 @@
     const el = e.target.closest("[data-track]");
     if (el) { lastCta = el.dataset.track; track("cta_click", { id: lastCta }); }
     const plan = e.target.closest("[data-plan]");
-    if (plan) $("#f-plan").value = plan.dataset.plan;
+    if (plan) {
+      $("#f-plan").value = plan.dataset.plan;
+      if (plan.dataset.intentSet) { intent = plan.dataset.intentSet; $("#f-intent").value = intent; }
+    }
   });
 
   /* Reveal on scroll */
@@ -56,6 +59,7 @@
       };
       set("#r-hrs", h); set("#r-month", h * cost, " MZN"); set("#r-year", h * cost * 12, " MZN");
     };
+    calc.addEventListener("submit", e => e.preventDefault());
     calc.addEventListener("input", upd); upd();
     calc.addEventListener("change", () => track("calculator_used"), { once: true });
   }
@@ -63,8 +67,7 @@
   /* Demo request form */
   const form = $("#demo-form"), status = $("#f-status"), started = Date.now();
   if (!form) return;
-  let intent = "demo";
-  $$("button[data-intent]", form).forEach(b => b.addEventListener("click", () => { intent = b.dataset.intent; }));
+  $$("button[data-intent]", form).forEach(b => b.addEventListener("click", () => { intent = b.dataset.intent; $("#f-intent").value = intent; }));
   const say = (msg, cls) => { status.className = "form-status " + (cls || ""); status.textContent = msg; };
 
   form.addEventListener("submit", async e => {
@@ -81,7 +84,7 @@
     if (Date.now() - ls.get("tx_last_submit", 0) < 30000) { say("Acabámos de receber um pedido deste navegador. Aguarde alguns segundos.", "err"); return; }
 
     const fd = new FormData(form), d = {};
-    for (const [k, v] of fd.entries()) if (k !== "company_fax" && !k.startsWith("consent_")) d[k] = String(v).trim();
+    for (const [k, v] of fd.entries()) if (k !== "company_fax" && !k.startsWith("consent_")) d[k] = String(v).replace(/[\u0000-\u001F\u007F<>]/g, "").trim().slice(0, 200);
     const now = new Date().toISOString();
     const payload = {
       type: "demo_request", intent, lead: d,
