@@ -7,3 +7,7 @@
   no partner logos, no fake scarcity, synthetic demos must be labelled, keep the "advanced pre-seed" statement
   and the government-independence disclaimer.
 - Operational rules (scoring, payload, emails, metrics, publication gate) live in `docs/WAITLIST-OPERATIONS.md`.
+- Brand (logo + typography) is defined in `docs/BRAND-LOGO.md`; always follow it.
+- Project skills (`.claude/skills/`): `zabataina-3000` (business strategy, growth, fundraising),
+  `codeforge-3000` (software engineering & delivery), `wie-x` (planning, prompt architecture, templates).
+  Load the relevant one for each task; this CLAUDE.md overrides them on copy and publication rules.
