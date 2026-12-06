@@ -86,8 +86,8 @@
   }
 
   // Vision verbs: word-by-word light-up
-  g.from(".verbs li", { opacity: 0, y: 40, filter: "blur(10px)", stagger: .14, duration: .9, ease,
-    scrollTrigger: { trigger: ".verbs", start: "top 80%" } });
+  g.from(".verbs2 li", { opacity: 0, y: 60, rotationX: -18, transformOrigin: "50% 100%", stagger: .12, duration: 1, ease, clearProps: "transform,opacity",
+    scrollTrigger: { trigger: ".verbs2", start: "top 82%" } });
 
   // Audience cards: 3D tilt + cursor light
   $$(".aud").forEach(c => {

@@ -658,31 +658,45 @@
 </section>
 
 <!-- 14 · VISÃO -->
-<section class="sec" id="visao" aria-labelledby="vis-title">
-  <div class="wrap vision">
-    <p class="eyebrow">Visão</p>
-    <h2 class="h2" id="vis-title">Estamos a construir muito mais do que software.</h2>
-    <p class="lede">A nossa missão é transformar a forma como as organizações africanas gerem pessoas. Ajudar empresas a:</p>
-    <ul class="verbs">
-      <li>Encontrar talento</li><li>Desenvolver pessoas</li><li>Medir desempenho</li><li>Reter colaboradores</li><li>Tomar decisões com Inteligência Artificial</li>
-    </ul>
+<section class="sec vis2" id="visao" aria-labelledby="vis-title">
+  <div class="vis2__aura" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="vis2__head">
+      <p class="eyebrow">Visão</p>
+      <h2 class="h2" id="vis-title">Estamos a construir <span class="grad">muito mais do que software.</span></h2>
+      <p class="lede">A nossa missão é transformar a forma como as organizações africanas gerem pessoas. Ajudar empresas a:</p>
+    </div>
+    <ol class="verbs2">
+      <li class="vc0"><span class="verbs2__n">01</span><b>Encontrar</b><em>talento</em></li>
+      <li class="vc1"><span class="verbs2__n">02</span><b>Desenvolver</b><em>pessoas</em></li>
+      <li class="vc2"><span class="verbs2__n">03</span><b>Medir</b><em>desempenho</em></li>
+      <li class="vc3"><span class="verbs2__n">04</span><b>Reter</b><em>colaboradores</em></li>
+      <li class="vc4"><span class="verbs2__n">05</span><b>Decidir</b><em>com Inteligência Artificial</em></li>
+    </ol>
   </div>
 </section>
 
 <!-- 15 · FAQ -->
 <section class="sec faq" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
-    <p class="eyebrow">Perguntas frequentes</p>
-    <h2 class="h2" id="faq-title">Tudo o que precisa de saber <span class="grad">antes de escolher o Tursiops X.</span></h2>
-    <p class="lede">Para CEOs, CFOs, Directores e Gestores de RH.</p>
-    <div class="faq__filters" role="toolbar" aria-label="Filtrar perguntas por perfil">
-      <button type="button" class="on" data-filter="all" aria-pressed="true">Todas</button>
-      <button type="button" data-filter="ceo" aria-pressed="false">CEO</button>
-      <button type="button" data-filter="cfo" aria-pressed="false">CFO</button>
-      <button type="button" data-filter="rh" aria-pressed="false">RH</button>
-      <button type="button" data-filter="impl" aria-pressed="false">Implementação</button>
-      <button type="button" data-filter="ia" aria-pressed="false">IA e dados</button>
-    </div>
+    <div class="faq__grid">
+      <aside class="faq__side">
+        <p class="eyebrow">Perguntas frequentes</p>
+        <h2 class="h2" id="faq-title">Tudo o que precisa de saber <span class="grad">antes de escolher o Tursiops X.</span></h2>
+        <p class="lede">Para CEOs, CFOs, Directores e Gestores de RH.</p>
+        <div class="faq__filters" role="toolbar" aria-label="Filtrar perguntas por perfil">
+          <button type="button" class="on" data-filter="all" aria-pressed="true">Todas</button>
+          <button type="button" data-filter="ceo" aria-pressed="false">CEO</button>
+          <button type="button" data-filter="cfo" aria-pressed="false">CFO</button>
+          <button type="button" data-filter="rh" aria-pressed="false">RH</button>
+          <button type="button" data-filter="impl" aria-pressed="false">Implementação</button>
+          <button type="button" data-filter="ia" aria-pressed="false">IA e dados</button>
+        </div>
+        <div class="faq__help">
+          <p><b>Ainda tem dúvidas?</b> Fale com um especialista de RH da nossa equipa.</p>
+          <a class="btn btn--sm" href="#demo" data-intent-set="specialist" data-plan="" data-track="faq_side_specialist">Falar com Especialista <i aria-hidden="true">→</i></a>
+        </div>
+      </aside>
     <div class="faq__list">
       <details class="faq__item" data-tags="geral" id="faq-1">
         <summary><span class="faq__n">01</span><span class="faq__q">O Tursiops X é apenas mais um software de RH?</span><i class="faq__ic" aria-hidden="true"></i></summary>
@@ -764,6 +778,7 @@
         <summary><span class="faq__n">20</span><span class="faq__q">Porque escolher o Tursiops X em vez de continuar como estamos?</span><i class="faq__ic" aria-hidden="true"></i></summary>
         <div class="faq__a"><p>Porque continuar como está tem um custo invisível.</p><p>Todos os meses perde-se tempo, produtividade e capacidade de crescimento com processos manuais, informação dispersa e decisões tomadas sem dados.</p><p>O Tursiops X não é apenas uma ferramenta. É a infra-estrutura para transformar o RH num centro de inteligência, desempenho e crescimento.</p></div>
       </details>
+    </div>
     </div>
     <div class="faq__final reveal">
       <p class="eyebrow">A pergunta final</p>
