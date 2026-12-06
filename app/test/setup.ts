@@ -35,7 +35,7 @@ export async function dropDb(dbName: string) {
 export class Client {
   cookie = '';
   constructor(public app: FastifyInstance) {}
-  async req(method: 'GET' | 'POST' | 'PUT' | 'PATCH', url: string, body?: unknown, opts: { csrf?: boolean; headers?: Record<string, string> } = {}) {
+  async req(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, body?: unknown, opts: { csrf?: boolean; headers?: Record<string, string> } = {}) {
     const headers: Record<string, string> = { ...opts.headers };
     if (this.cookie) headers.cookie = this.cookie;
     if (opts.csrf !== false && method !== 'GET') headers['x-tx-request'] = '1';

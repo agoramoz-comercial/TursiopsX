@@ -9,6 +9,8 @@ import { authRoutes } from './routes/auth.js';
 import { userRoutes } from './routes/users.js';
 import { auditRoutes } from './routes/audit.js';
 import { peopleRoutes } from './routes/people.js';
+import { leaveRoutes } from './routes/leave.js';
+import { absenceRoutes } from './routes/absences.js';
 
 export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; logger?: boolean }
 
@@ -56,5 +58,7 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
   userRoutes(app, o);
   auditRoutes(app, o);
   peopleRoutes(app, o);
+  leaveRoutes(app, o);
+  absenceRoutes(app, o);
   return app;
 }

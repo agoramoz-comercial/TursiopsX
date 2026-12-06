@@ -18,22 +18,27 @@ export const PERMISSIONS = {
   'contract.manage': 'Gerir contratos',
   'document.manage': 'Gerir documentos',
   'report.export': 'Exportar relatórios',
+  'leave.configure': 'Configurar políticas, feriados e categorias',
+  'leave.adjust': 'Ajustar saldos de férias',
+  'absence.manage': 'Registar e decidir ausências',
+  'absence.read_confidential': 'Ver justificativos confidenciais',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 
 type RoleDef = { name: string; grants: Partial<Record<Permission, Scope>> };
 
-export const SYSTEM_ROLES: Record<'admin' | 'hr' | 'manager' | 'employee' | 'auditor', RoleDef> = {
+export const SYSTEM_ROLES: Record<'admin' | 'hr' | 'hr_medical' | 'manager' | 'employee' | 'auditor', RoleDef> = {
   admin: { name: 'Administrador', grants: {
     'tenant.read': 'tenant', 'tenant.configure': 'tenant', 'users.read': 'tenant', 'users.manage': 'tenant',
     'roles.manage': 'tenant', 'audit.read': 'tenant', 'employee.read': 'tenant', 'employee.manage': 'tenant', 'leave.request': 'own',
-    'leave.approve': 'tenant', 'report.export': 'tenant' } },
+    'leave.approve': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant' } },
   hr: { name: 'RH', grants: {
     'tenant.read': 'tenant', 'users.read': 'tenant', 'employee.read': 'tenant', 'employee.read_sensitive': 'tenant',
     'employee.manage': 'tenant', 'leave.request': 'own', 'leave.approve': 'tenant', 'contract.manage': 'tenant',
-    'document.manage': 'tenant', 'report.export': 'tenant' } },
+    'document.manage': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant', 'leave.adjust': 'tenant', 'absence.manage': 'tenant', 'absence.read_confidential': 'tenant' } },
+  hr_medical: { name: 'RH (dados de saúde)', grants: { 'absence.read_restricted': 'tenant' } },
   manager: { name: 'Gestor', grants: {
-    'tenant.read': 'tenant', 'employee.read': 'team', 'leave.request': 'own', 'leave.approve': 'team', 'report.export': 'team' } },
+    'tenant.read': 'tenant', 'employee.read': 'team', 'leave.request': 'own', 'leave.approve': 'team', 'report.export': 'team', 'absence.manage': 'team' } },
   employee: { name: 'Colaborador', grants: { 'tenant.read': 'tenant', 'employee.read': 'own', 'leave.request': 'own' } },
   auditor: { name: 'Auditor', grants: { 'tenant.read': 'tenant', 'users.read': 'tenant', 'audit.read': 'tenant', 'employee.read': 'own' } },
 };

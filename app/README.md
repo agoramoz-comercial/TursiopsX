@@ -1,4 +1,4 @@
-# Tursiops X Essential — aplicação (E0 Fundação · E1 Pessoas)
+# Tursiops X Essential — aplicação (E0 Fundação · E1 Pessoas · E2 Férias e ausências)
 
 Código do produto SaaS. Vive em `app/` e **não** faz parte do site estático (excluído do deploy via `.vercelignore`).
 Especificação: [`docs/essential/`](../docs/essential/README.md).
@@ -25,6 +25,17 @@ Especificação: [`docs/essential/`](../docs/essential/README.md).
 | E1-6 Portal do colaborador | ✅ (API) | o próprio altera só telefone e contacto de emergência |
 
 Escopos de leitura: RH/Admin = organização · Gestor = equipa directa e indirecta (vista reduzida, sem dados sensíveis) · Colaborador = o próprio. Cessação (`TERMINATED`) desactiva o utilizador ligado e revoga sessões.
+
+## O que o E2 entrega
+| História | Estado | Notas |
+|---|---|---|
+| E2-1 Políticas versionadas + feriados | ✅ | regras validadas (zod, `strict`); versões imutáveis na BD (trigger); feriados por organização; aviso "não valida conformidade legal" |
+| E2-2 Saldos no servidor | ✅ | atribuído / ajustado / usado / reservado com `SELECT … FOR UPDATE`; ajustes só pelo RH, com motivo e histórico; ninguém ajusta o próprio saldo |
+| E2-3 Pedido e aprovação | ✅ | `Idempotency-Key` obrigatório; sobreposição impedida pela BD (`EXCLUDE … WHERE status vivo`); antecedência, máximo consecutivo, meio dia, ano cruzado; motivo obrigatório para rejeitar/devolver; **ninguém decide o próprio pedido**; aprovador sem conta → escala para RH; cancelamento de férias aprovadas exige decisão e devolve dias |
+| E2-4 Delegação | ✅ | até 90 dias, revogável, auditada; o delegado vê e decide a equipa do delegante só no período |
+| E2-5 Ausências e confidencialidade | ✅ | categorias interno / confidencial / altamente restrito; justificativo cifrado; gestor vê apenas "Ausência" + estado; altamente restrito só com perfil `hr_medical`; acesso ao justificativo auditado sem conteúdo clínico na auditoria |
+| E2-6 Calendário da equipa | ✅ | escopo por função; colegas vêem apenas "Ausente"; feriados incluídos; máx. 62 dias |
+| E2-7 Notificações | ✅ | in-app + email via outbox; preferências por tipo; retries 30s·2ⁿ; DLQ após 5 tentativas; recuperação de envios presos; textos sem dados sensíveis |
 
 ## Arquitectura
 Monólito modular (ADR-001). Node 22 + TypeScript + Fastify 5 + PostgreSQL 16 + zod. Sem ORM: SQL parametrizado.
@@ -68,9 +79,22 @@ TEST_ADMIN_URL=postgres://postgres:...@localhost:5432/postgres npm test
 | GET/PATCH | `/v1/me/employee` | o próprio |
 | POST | `/v1/employee-imports` · `/:id/confirm` | `employee.manage` + MFA |
 
+| GET/POST | `/v1/leave/policy` · GET/PUT/DELETE `/v1/holidays[/:day]` | `tenant.read` / `leave.configure` + MFA |
+| GET | `/v1/leave/balance` · POST `/v1/leave/balance/adjustments` | próprio ou escopo / `leave.adjust` + MFA |
+| POST | `/v1/leave/quote` · `/v1/leave/requests` (Idempotency-Key) | `leave.request` |
+| GET/PUT | `/v1/leave/requests[/:id]` · POST `/:id/decision` · `/:id/cancel` · `/:id/cancellation-decision` | por escopo / aprovador (nunca o próprio) |
+| GET/POST | `/v1/leave/delegations` · POST `/:id/revoke` | `leave.approve` |
+| GET/POST | `/v1/absence-categories` · `/v1/absences` · GET `/:id` · POST `/:id/proof` · `/:id/decision` | por relação e confidencialidade |
+| GET | `/v1/calendar?from&to` | por escopo |
+| GET/POST/PUT | `/v1/notifications` · `/:id/read` · `/v1/notification-preferences` | o próprio |
+
 Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie `SameSite=Strict`).
 
 ## Limitações conhecidas (próximas iterações)
+- Email: `logSender` não envia; ligar o fornecedor de email transaccional quando escolhido.
+- Estado `COMPLETED` dos pedidos e ON_LEAVE do colaborador: job diário a acrescentar (os dados já permitem calculá-lo).
+- Justificativos de ausência são texto cifrado; ficheiros entram com o pipeline de documentos (E3-1).
+- Atribuição anual não é proporcional à data de admissão nem transita saldo entre ciclos: regra a definir com os pilotos.
 - Rate limit em memória → Redis/WAF antes de multi-instância.
 - `mfa_secret` em texto na BD → migrar para `FieldCipher` (já usado nos dados sensíveis) e chave no KMS.
 - Criação de utilizador com palavra-passe inicial → substituir por convite com link único (E4-1, passo 8).
