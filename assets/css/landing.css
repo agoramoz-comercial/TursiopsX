@@ -715,7 +715,7 @@ html:not(.gsap-on) .timeline { --prog: 1; } html:not(.gsap-on) .timeline li::bef
 .slogan span { display: block; color: rgba(255,255,255,.65); }
 
 /* Below-the-fold rendering hint */
-#para-quem, #implementacao, #pacotes, #oferta, #garantia, #visao { content-visibility: auto; contain-intrinsic-size: auto 800px; }
+/* content-visibility removed: it breaks ScrollTrigger measurements */
 @media (prefers-reduced-motion: reduce) { .ticker__in { animation: none; } .kinetic__words { height: auto; } .kinetic__words i { position: static; transform: none; display: inline; margin-right: .25em; } }
 /* v4 fixes: longer headline, compact benefits, compare fit */
 .hero-card .hero__title { max-width: 19ch; font-size: clamp(36px, 5.2vw, 84px); line-height: 1; }
@@ -765,3 +765,12 @@ html:not(.gsap-on) .timeline { --prog: 1; } html:not(.gsap-on) .timeline li::bef
 .faq__final h3 { position: relative; font-size: clamp(24px, 3vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; max-width: 30ch; margin: 8px 0 14px; }
 .faq__final .ctas { position: relative; flex-wrap: wrap; }
 @media (max-width: 860px) { .faq__list { columns: 1; } .faq__a { padding-left: 22px; } .faq__q { font-size: 16px; } }
+/* v5.1 — guarantee as a sealed glass card */
+#garantia .guarantee { position: relative; overflow: hidden; padding: clamp(30px, 5vw, 68px); border-radius: 32px; text-align: center;
+  background: radial-gradient(50% 70% at 50% 0%, rgba(217,184,255,.28), transparent 65%), linear-gradient(170deg, rgba(166,43,235,.18), rgba(255,255,255,.03));
+  border: 1px solid rgba(217,184,255,.24); -webkit-backdrop-filter: blur(var(--blur-soft)); backdrop-filter: blur(var(--blur-soft)); box-shadow: var(--glass-hi), 0 40px 90px -30px rgba(122,31,192,.55); }
+#garantia .guarantee::before { content: "✓"; display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; font-size: 26px; color: #fff;
+  background: linear-gradient(135deg, #7a1fc0, #A62BEB); box-shadow: 0 0 0 10px rgba(166,43,235,.14), 0 0 40px rgba(166,43,235,.7); }
+#garantia .guarantee .lede { margin-left: auto; margin-right: auto; max-width: 760px; }
+#garantia .note { margin-top: 14px; }
+.vision .h2, #garantia .guarantee .h2 { margin-left: auto; margin-right: auto; text-align: center; }
