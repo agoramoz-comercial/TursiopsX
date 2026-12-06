@@ -16,3 +16,18 @@ export async function seedTimeDefaults(tx: Tx, tenantId: string) {
       `insert into absence_category (tenant_id, name, requires_proof, confidentiality, manager_sees_proof, manager_can_decide) values ($1,$2,$3,$4,$5,$6)`,
       [tenantId, c.name, c.requiresProof, c.confidentiality, c.managerSeesProof, c.managerCanDecide]);
 }
+
+export const DEFAULT_DOCUMENT_CATEGORIES = [
+  { name: 'Contrato de trabalho', classification: 'confidential', required: true, employeeCanView: true, employeeCanUpload: false, managerCanView: false },
+  { name: 'Documento de identificação', classification: 'confidential', required: true, employeeCanView: true, employeeCanUpload: true, managerCanView: false },
+  { name: 'Certificado / formação', classification: 'internal', required: false, employeeCanView: true, employeeCanUpload: true, managerCanView: true },
+  { name: 'Atestado médico', classification: 'highly_restricted', required: false, employeeCanView: true, employeeCanUpload: true, managerCanView: false },
+] as const;
+
+export async function seedDocumentDefaults(tx: Tx, tenantId: string) {
+  await tx.query('insert into tenant_setting (tenant_id) values ($1) on conflict do nothing', [tenantId]);
+  for (const c of DEFAULT_DOCUMENT_CATEGORIES)
+    await tx.query(
+      `insert into document_category (tenant_id, name, classification, required, employee_can_view, employee_can_upload, manager_can_view) values ($1,$2,$3,$4,$5,$6,$7)`,
+      [tenantId, c.name, c.classification, c.required, c.employeeCanView, c.employeeCanUpload, c.managerCanView]);
+}

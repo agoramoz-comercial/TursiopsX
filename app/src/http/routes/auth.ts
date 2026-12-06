@@ -7,7 +7,7 @@ import { createSession, COOKIE } from '../../auth/session.js';
 import { newSecret, otpauthUri, verifyTotp } from '../../auth/totp.js';
 import { audit, securityEvent } from '../../audit/audit.js';
 import { seedRoles } from '../../tenancy/provision.js';
-import { seedTimeDefaults } from '../../tenancy/defaults.js';
+import { seedDocumentDefaults, seedTimeDefaults } from '../../tenancy/defaults.js';
 import { HttpError, conflict } from '../../errors.js';
 import { secured, SEC } from '../policy.js';
 import { RateLimiter } from '../ratelimit.js';
@@ -47,6 +47,7 @@ export function authRoutes(app: FastifyInstance, o: AppOptions) {
       await tx.query("select set_config('app.tenant_id', $1, true)", [tenantId]);
       const roles = await seedRoles(tx, tenantId);
       await seedTimeDefaults(tx, tenantId);
+      await seedDocumentDefaults(tx, tenantId);
       const userId = (await tx.query('insert into app_user (tenant_id, email, full_name, password_hash) values ($1,$2,$3,$4) returning id', [tenantId, b.email, b.fullName, hash])).rows[0].id;
       await tx.query('insert into user_role (tenant_id, user_id, role_id) values ($1,$2,$3)', [tenantId, userId, roles.admin]);
       await audit(tx, { tenantId, actorId: userId, action: 'tenant.created', resourceType: 'tenant', resourceId: tenantId, diff: { legal_name: b.organization }, ...ctx(req) });

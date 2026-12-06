@@ -37,6 +37,15 @@ Escopos de leitura: RH/Admin = organização · Gestor = equipa directa e indire
 | E2-6 Calendário da equipa | ✅ | escopo por função; colegas vêem apenas "Ausente"; feriados incluídos; máx. 62 dias |
 | E2-7 Notificações | ✅ | in-app + email via outbox; preferências por tipo; retries 30s·2ⁿ; DLQ após 5 tentativas; recuperação de envios presos; textos sem dados sensíveis |
 
+## O que o E3 entrega
+| História | Estado | Notas |
+|---|---|---|
+| E3-1 Pipeline de upload | ✅ | quarentena → extensão permitida (pdf, png, jpg, docx) → tipo real por assinatura mágica (tem de coincidir com a extensão) → antivírus (política de conteúdo + ClamAV `INSTREAM`, falha fechada) → SHA-256 → duplicados → promoção para armazenamento privado; qualquer falha → `REJECTED` com motivo e ficheiro apagado; máx. 10 MB; substituição liga versões (`REPLACED`) |
+| E3-2 Categorias e permissões | ✅ | classificação interno / confidencial / altamente restrito; visibilidade para colaborador e gestor por categoria (gestor só em categorias internas); altamente restrito exige `document.read_restricted` (perfil `hr_medical`); documento invisível → 404 |
+| E3-3 Contratos versionados | ✅ | `DRAFT` editável; após activação os termos são imutáveis (trigger na BD); nova versão exige motivo, a anterior passa a `SUPERSEDED` e fica ligada; um único contrato `ACTIVE` por colaborador (índice único); histórico completo |
+| E3-4 Alertas de expiração | ✅ | limiares 90/60/30/7 configuráveis por organização; job diário idempotente (`expiry_alert_sent`); notifica RH e gestor; contratos vencidos passam a `EXPIRED` com auditoria; documentos usam os limiares da categoria |
+| E3-5 URLs assinadas e pré-visualização isolada | ✅ | HMAC (chave derivada por HKDF), validade 5 min, emissão auditada; o link deixa de funcionar se o utilizador for desactivado; resposta com CSP `sandbox`, `default-src 'none'`, CORP e `no-store` |
+
 ## Arquitectura
 Monólito modular (ADR-001). Node 22 + TypeScript + Fastify 5 + PostgreSQL 16 + zod. Sem ORM: SQL parametrizado.
 
@@ -87,13 +96,25 @@ TEST_ADMIN_URL=postgres://postgres:...@localhost:5432/postgres npm test
 | GET/POST | `/v1/absence-categories` · `/v1/absences` · GET `/:id` · POST `/:id/proof` · `/:id/decision` | por relação e confidencialidade |
 | GET | `/v1/calendar?from&to` | por escopo |
 | GET/POST/PUT | `/v1/notifications` · `/:id/read` · `/v1/notification-preferences` | o próprio |
+| GET/POST | `/v1/document-categories` | `document.manage` (MFA para criar) |
+| POST | `/v1/documents?categoryId&employeeId&fileName&expiresOn&published` (corpo `application/octet-stream`) · `/v1/documents/:id/replace` | `document.manage` |
+| GET | `/v1/documents` · `/v1/documents/:id` | por classificação e escopo |
+| POST | `/v1/documents/:id/link` → GET `/v1/files/:token` | quem pode ver o documento |
+| GET/POST/PATCH | `/v1/contracts` (`?expiringWithinDays`) · `/:id` · `/:id/history` | `contract.manage` / próprio publicado |
+| POST | `/v1/contracts/:id/activate` · `/:id/versions` · `/:id/terminate` | `contract.manage` |
+| GET/PUT | `/v1/settings/alerts` | Admin/RH |
 
 Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie `SameSite=Strict`).
 
 ## Limitações conhecidas (próximas iterações)
+- Armazenamento local (`STORAGE_DIR`) → migrar para object storage (S3 ou equivalente) com cifra no servidor antes de produção.
+- ClamAV é obrigatório em produção (`CLAMAV_HOST`); sem ele o servidor não arranca.
+- Ficheiros devem ser servidos a partir de um domínio isolado (sem cookies) em produção.
+- Se a transacção falhar depois da promoção do ficheiro, pode ficar um ficheiro órfão no armazenamento privado: job de limpeza a acrescentar.
+- O estado "a expirar" é derivado (dias até ao fim), não guardado.
 - Email: `logSender` não envia; ligar o fornecedor de email transaccional quando escolhido.
 - Estado `COMPLETED` dos pedidos e ON_LEAVE do colaborador: job diário a acrescentar (os dados já permitem calculá-lo).
-- Justificativos de ausência são texto cifrado; ficheiros entram com o pipeline de documentos (E3-1).
+- Justificativos de ausência continuam como texto cifrado; ligá-los ao pipeline de documentos é a próxima iteração.
 - Atribuição anual não é proporcional à data de admissão nem transita saldo entre ciclos: regra a definir com os pilotos.
 - Rate limit em memória → Redis/WAF antes de multi-instância.
 - `mfa_secret` em texto na BD → migrar para `FieldCipher` (já usado nos dados sensíveis) e chave no KMS.

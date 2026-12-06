@@ -22,6 +22,7 @@ export const PERMISSIONS = {
   'leave.adjust': 'Ajustar saldos de férias',
   'absence.manage': 'Registar e decidir ausências',
   'absence.read_confidential': 'Ver justificativos confidenciais',
+  'document.read_restricted': 'Ver documentos altamente restritos',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 
@@ -36,7 +37,7 @@ export const SYSTEM_ROLES: Record<'admin' | 'hr' | 'hr_medical' | 'manager' | 'e
     'tenant.read': 'tenant', 'users.read': 'tenant', 'employee.read': 'tenant', 'employee.read_sensitive': 'tenant',
     'employee.manage': 'tenant', 'leave.request': 'own', 'leave.approve': 'tenant', 'contract.manage': 'tenant',
     'document.manage': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant', 'leave.adjust': 'tenant', 'absence.manage': 'tenant', 'absence.read_confidential': 'tenant' } },
-  hr_medical: { name: 'RH (dados de saúde)', grants: { 'absence.read_restricted': 'tenant' } },
+  hr_medical: { name: 'RH (dados de saúde)', grants: { 'absence.read_restricted': 'tenant', 'document.read_restricted': 'tenant' } },
   manager: { name: 'Gestor', grants: {
     'tenant.read': 'tenant', 'employee.read': 'team', 'leave.request': 'own', 'leave.approve': 'team', 'report.export': 'team', 'absence.manage': 'team' } },
   employee: { name: 'Colaborador', grants: { 'tenant.read': 'tenant', 'employee.read': 'own', 'leave.request': 'own' } },

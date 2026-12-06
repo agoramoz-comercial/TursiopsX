@@ -3,6 +3,9 @@ import cookie from '@fastify/cookie';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
 import type { Db } from '../db.js';
+import type { ObjectStore } from '../files/store.js';
+import type { Scanner } from '../files/scan.js';
+import { MAX_BYTES } from '../files/pipeline.js';
 import { HttpError } from '../errors.js';
 import { enforcePolicyRegistration } from './policy.js';
 import { authRoutes } from './routes/auth.js';
@@ -11,8 +14,10 @@ import { auditRoutes } from './routes/audit.js';
 import { peopleRoutes } from './routes/people.js';
 import { leaveRoutes } from './routes/leave.js';
 import { absenceRoutes } from './routes/absences.js';
+import { documentRoutes } from './routes/documents.js';
+import { contractRoutes } from './routes/contracts.js';
 
-export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; logger?: boolean; limits?: { loginPerIpPerMin?: number } }
+export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; store: ObjectStore; scanners: Scanner[]; logger?: boolean; limits?: { loginPerIpPerMin?: number } }
 
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -21,10 +26,12 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
     logger: o.logger ? { redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'] } : false,
     genReqId: () => randomUUID(),
     bodyLimit: 64 * 1024,
+    maxParamLength: 700,  // tokens de links assinados (limitados a 600 no LinkSigner)
     trustProxy: true,
   });
   enforcePolicyRegistration(app);
   await app.register(cookie);
+  app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer', bodyLimit: MAX_BYTES }, (_req, body, done) => done(null, body));
 
   // CSRF: cookie SameSite=Strict + cabeçalho personalizado obrigatório (sem CORS, browsers não o enviam cross-site).
   app.addHook('onRequest', async (req) => {
@@ -34,11 +41,11 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (req, reply, payload) => {
     reply.header('x-request-id', req.id);
-    reply.header('cache-control', 'no-store');
     reply.header('x-content-type-options', 'nosniff');
     reply.header('referrer-policy', 'no-referrer');
     reply.header('x-frame-options', 'DENY');
-    reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    if (!reply.hasHeader('content-security-policy')) reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
     reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
     return payload;
   });
@@ -60,5 +67,7 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
   peopleRoutes(app, o);
   leaveRoutes(app, o);
   absenceRoutes(app, o);
+  documentRoutes(app, o);
+  contractRoutes(app, o);
   return app;
 }

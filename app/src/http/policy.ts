@@ -28,13 +28,25 @@ export function enforcePolicyRegistration(app: FastifyInstance) {
 }
 
 /** Regista rota autenticada: resolve sessão, abre transacção com RLS, carrega permissões, verifica MFA/permissão. */
-export function secured(app: FastifyInstance, db: Db, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, policy: Extract<RoutePolicy, { auth: 'session' }>, handler: Handler) {
+export function secured(app: FastifyInstance, db: Db, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, policy: Extract<RoutePolicy, { auth: 'session' }>, handler: Handler, opts: { bodyLimit?: number } = {}) {
   app.route({
-    method, url, config: { policy },
+    method, url, config: { policy }, ...opts,
     handler: async (req, reply) => {
       const s = await resolveSession(db, req.cookies[COOKIE]);
       if (!s) throw unauthorized();
-      return withTenant(db, s.tenantId, async (tx) => {
+      // Dentro da transacção, `send` só captura a resposta: ela é enviada depois do COMMIT,
+      // para que o cliente nunca veja 2xx de dados que ainda podem ser revertidos ou estar invisíveis.
+      let captured: { payload: unknown } | null = null;
+      const deferred: FastifyReply = new Proxy(reply, {
+        get(target, prop) {
+          if (prop === 'then') return undefined; // Reply é thenable: esconder, senão `await` espera pelo fim da resposta (deadlock)
+          if (prop === 'send') return (payload?: unknown) => { captured = { payload }; return deferred; };
+          const v = Reflect.get(target, prop, target);
+          if (typeof v !== 'function') return v;
+          return (...args: unknown[]) => { const r = v.apply(target, args); return r === target ? deferred : r; };
+        },
+      });
+      const result = await withTenant(db, s.tenantId, async (tx) => {
         const u = (await tx.query('select status, mfa_enabled from app_user where id = $1', [s.userId])).rows[0];
         if (!u || u.status !== 'ACTIVE') throw unauthorized();
         await tx.query('update session set last_seen_at = now() where id = $1', [s.sessionId]);
@@ -45,8 +57,10 @@ export function secured(app: FastifyInstance, db: Db, method: 'GET' | 'POST' | '
         if (mfa === 'required' && !p.mfaEnabled) throw forbidden('mfa_enrollment_required', 'Active a autenticação de dois factores para esta acção.');
         if (policy.permission && !grants.has(policy.permission)) throw forbidden();
         req.principal = p;
-        return handler({ req, reply, p, tx });
+        return handler({ req, reply: deferred, p, tx });
       });
+      if (captured) return reply.send((captured as { payload: unknown }).payload);
+      return result === deferred ? reply : result;
     },
   });
 }

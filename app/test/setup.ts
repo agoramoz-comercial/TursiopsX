@@ -4,10 +4,16 @@ import { createPool, type Db } from '../src/db.js';
 import { buildApp } from '../src/http/app.js';
 import { totp, stepAt } from '../src/auth/totp.js';
 import type { FastifyInstance } from 'fastify';
+import { LocalStore } from '../src/files/store.js';
+import { contentPolicy } from '../src/files/scan.js';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 /** TEST_ADMIN_URL: superutilizador de uma instância descartável. Cria BD nova e roles por execução. */
 const ADMIN = process.env.TEST_ADMIN_URL ?? 'postgres://postgres@localhost:5433/postgres';
 const PW = 'test-only-not-secret';
+export const STORE_DIR = mkdtempSync(join(tmpdir(), 'tx-store-'));
 
 export async function freshDb(): Promise<{ db: Db; adminUrl: string; dbName: string }> {
   const dbName = 'tx_test_' + Math.random().toString(36).slice(2, 8);
@@ -39,19 +45,21 @@ export class Client {
     const headers: Record<string, string> = { ...opts.headers };
     if (this.cookie) headers.cookie = this.cookie;
     if (opts.csrf !== false && method !== 'GET') headers['x-tx-request'] = '1';
+    if (Buffer.isBuffer(body)) headers['content-type'] = 'application/octet-stream';
     const r = await this.app.inject({ method, url, payload: body as object, headers });
     const sc = r.headers['set-cookie'];
     for (const c of ([] as string[]).concat(sc ?? [])) {
       const [kv] = c.split(';'); if (kv?.startsWith('tx_session=')) this.cookie = kv.endsWith('=') ? '' : kv;
     }
-    return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : null, headers: r.headers };
+    let parsed: any = null; try { parsed = r.body ? JSON.parse(r.body) : null; } catch { parsed = r.rawPayload; }
+    return { status: r.statusCode, body: parsed, headers: r.headers, raw: r.rawPayload };
   }
 }
 
 export const PASS = 'Correct-Horse-Battery-9';
 export const code = (secret: string, offset = 0) => totp(secret, stepAt() + offset);
 
-export async function makeApp(db: Db, limits = { loginPerIpPerMin: 10_000 }) { return buildApp({ db, cookieSecure: false, limits, fieldKey: Buffer.alloc(32, 7).toString('base64'), logger: !!process.env.TEST_LOG }); }
+export async function makeApp(db: Db, limits = { loginPerIpPerMin: 10_000 }) { return buildApp({ db, cookieSecure: false, limits, store: new LocalStore(STORE_DIR), scanners: [contentPolicy], fieldKey: Buffer.alloc(32, 7).toString('base64'), logger: !!process.env.TEST_LOG }); }
 
 /** Cria organização + admin com MFA activo e sessão verificada. */
 export async function adminWithMfa(app: FastifyInstance, org: string, email: string) {
@@ -68,9 +76,12 @@ export async function adminWithMfa(app: FastifyInstance, org: string, email: str
 /** Login de um utilizador já criado + activação de MFA (necessária para acções privilegiadas). */
 export async function loginWithMfa(app: FastifyInstance, email: string) {
   const c = new Client(app);
-  await c.req('POST', '/v1/auth/login', { email, password: PASS });
-  const s = (await c.req('POST', '/v1/auth/mfa/setup')).body.secret as string;
-  await c.req('POST', '/v1/auth/mfa/enable', { code: code(s) });
+  const l = await c.req('POST', '/v1/auth/login', { email, password: PASS });
+  if (l.status !== 200) throw new Error(`login ${email} failed: ${l.status} ${JSON.stringify(l.body)}`);
+  const st = await c.req('POST', '/v1/auth/mfa/setup');
+  if (st.status !== 200) throw new Error(`mfa setup ${email} failed: ${st.status} ${JSON.stringify(st.body)}`);
+  const en = await c.req('POST', '/v1/auth/mfa/enable', { code: code(st.body.secret) });
+  if (en.status !== 200) throw new Error(`mfa enable ${email} failed: ${en.status} ${JSON.stringify(en.body)}`);
   return c;
 }
 export async function login(app: FastifyInstance, email: string) {
