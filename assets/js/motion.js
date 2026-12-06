@@ -43,17 +43,6 @@
   }));
   g.from(".punch", { opacity: 0, y: 30, duration: 1, ease, scrollTrigger: { trigger: ".punch", start: "top 90%" } });
 
-  // Demo panel: bars grow, KPI count-up
-  g.from(".bars i", { scaleY: 0, transformOrigin: "bottom", stagger: .06, duration: .9, ease,
-    scrollTrigger: { trigger: ".panel", start: "top 75%" } });
-  $$(".kpis b").forEach(b => {
-    const m = b.textContent.match(/^(\d+)(.*)$/);
-    if (!m) return;
-    const o = { v: 0 }, end = +m[1], rest = m[2];
-    g.to(o, { v: end, duration: 1.4, ease: "power2.out", onUpdate: () => { b.textContent = Math.round(o.v) + rest; },
-      scrollTrigger: { trigger: ".panel", start: "top 75%" } });
-  });
-
   // Process steps: pinned, lights up one by one (desktop only)
   ScrollTrigger.matchMedia({
     "(min-width: 901px)": () => {
