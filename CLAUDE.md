@@ -2,7 +2,7 @@
 
 - For any UI work in this repo (pages, sections, components), load the `tursiopsx-design` skill
   (`.claude/skills/tursiopsx-design/SKILL.md`) and reuse the tokens and components in `assets/css/main.css`.
-- Static site, no build step. Keep it dependency-free and low-bandwidth (Lighthouse mobile ≥ 90).
+- Static site, no build step. Keep it dependency-free (exception: GSAP core + ScrollTrigger + SplitText vendored in `assets/vendor/gsap`, used only by `assets/js/motion.js`) and low-bandwidth (Lighthouse mobile ≥ 90).
 - Copy rules: all copy in Portuguese (pt-MZ); no invented traction, claims as goals unless proven,
   no partner logos, no fake scarcity, synthetic demos must be labelled, keep the "advanced pre-seed" statement
   and the government-independence disclaimer.

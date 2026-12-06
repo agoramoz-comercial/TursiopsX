@@ -27,7 +27,9 @@
   });
 
   /* Reveal on scroll */
-  if ("IntersectionObserver" in window) {
+  const gsapOn = window.gsap && window.ScrollTrigger && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (gsapOn) { /* motion.js handles .reveal */ }
+  else if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .15 });
     $$(".reveal").forEach(el => io.observe(el));
   } else $$(".reveal").forEach(el => el.classList.add("in"));
@@ -40,9 +42,13 @@
       const emp = +$("#c-emp").value, hrs = +$("#c-hrs").value, cost = +$("#c-cost").value;
       $("#o-emp").textContent = emp; $("#o-hrs").textContent = hrs; $("#o-cost").textContent = fmt(cost);
       const h = emp * hrs;
-      $("#r-hrs").textContent = fmt(h);
-      $("#r-month").textContent = fmt(h * cost) + " MZN";
-      $("#r-year").textContent = fmt(h * cost * 12) + " MZN";
+      const set = (sel, v, suf = "") => {
+        const el = $(sel);
+        if (!window.gsap) { el.textContent = fmt(v) + suf; return; }
+        const o = { v: +el.dataset.v || 0 }; el.dataset.v = v;
+        window.gsap.to(o, { v, duration: .5, ease: "power2.out", overwrite: true, onUpdate: () => { el.textContent = fmt(o.v) + suf; } });
+      };
+      set("#r-hrs", h); set("#r-month", h * cost, " MZN"); set("#r-year", h * cost * 12, " MZN");
     };
     calc.addEventListener("input", upd); upd();
     calc.addEventListener("change", () => track("calculator_used"), { once: true });
