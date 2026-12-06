@@ -15,3 +15,11 @@
 Exemplos de IA e números do chat são **sintéticos** e rotulados.
 
 Pendentes: dados de piloto para substituir "objectivo" por resultado; validação legal da garantia; endpoint do formulário.
+
+## FAQ (20 perguntas) — ajustes
+- Q6 "Em média" → "Estimativa indicativa"; prazo concreto definido no diagnóstico.
+- Q14 "Sim… normalmente surgem" → "É esse o objectivo… ganhos esperados".
+- Q4/Q8: "foi desenhado"/"consegue" → "está a ser desenhado"/"o objectivo é".
+- Q17 segurança descrita como controlo de acesso por permissões; detalhes de alojamento na proposta.
+- Q19 liga à Workforce Efficiency Guarantee™ com condições em proposta escrita.
+- Ortografia pré-AO (actual, adopção, objectivo, actividades, infra-estrutura).

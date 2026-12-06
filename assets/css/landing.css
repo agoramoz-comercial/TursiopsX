@@ -726,3 +726,42 @@ html:not(.gsap-on) .timeline { --prog: 1; } html:not(.gsap-on) .timeline li::bef
   .benefits { gap: 6px; margin-top: 18px; } .benefits li { font-size: 13px; padding: 7px 12px 7px 36px; border-radius: 14px; }
   .compare { height: 420px; } .compare__pane li { font-size: 26px; }
 }
+
+/* =====================================================================
+   v5 — FAQ
+   ===================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.faq__filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 30px 0 22px; }
+.faq__filters button { font: inherit; font-size: 14px; cursor: pointer; padding: 9px 16px; border-radius: 999px; color: rgba(255,255,255,.8);
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .25s, border-color .25s, color .25s; }
+.faq__filters button:hover { border-color: rgba(217,184,255,.5); color: #fff; }
+.faq__filters button.on { background: linear-gradient(135deg, #7a1fc0, #A62BEB); border-color: transparent; color: #fff; box-shadow: 0 8px 24px -8px rgba(166,43,235,.8); }
+.faq__list { columns: 2; column-gap: 14px; }
+.faq__item { break-inside: avoid; margin: 0 0 14px; border-radius: 22px; overflow: hidden; position: relative;
+  background: var(--glass-bg); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(var(--blur-frost)) saturate(160%); backdrop-filter: blur(var(--blur-frost)) saturate(160%);
+  box-shadow: var(--glass-hi); transition: border-color .3s, background .3s; }
+.faq__item[hidden] { display: none; }
+.faq__item:hover { border-color: rgba(217,184,255,.32); }
+.faq__item[open]:not(.closing) { background: linear-gradient(160deg, rgba(166,43,235,.18), rgba(255,255,255,.04)); border-color: rgba(217,184,255,.34); }
+.faq__item summary { list-style: none; cursor: pointer; display: flex; gap: 14px; align-items: flex-start; padding: 20px 20px 20px 22px; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:focus-visible { outline: 2px solid #A62BEB; outline-offset: -2px; border-radius: 22px; }
+.faq__n { font-size: 12px; color: rgba(217,184,255,.8); padding-top: 4px; font-variant-numeric: tabular-nums; }
+.faq__q { flex: 1; font-size: 17px; font-weight: 600; letter-spacing: -.015em; line-height: 1.35; }
+.faq__ic { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); transition: transform .4s cubic-bezier(.2,.8,.2,1), background .3s; }
+.faq__ic::before, .faq__ic::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.5px; margin: -.75px 0 0 -5.5px; background: #fff; border-radius: 2px; }
+.faq__ic::after { transform: rotate(90deg); }
+.faq__item[open]:not(.closing) .faq__ic { transform: rotate(135deg); background: #A62BEB; border-color: transparent; }
+.faq__a { overflow: hidden; padding: 0 22px 22px 52px; color: rgba(255,255,255,.78); font-size: 15.5px; line-height: 1.6; }
+.faq__a p + p, .faq__a ul + p, .faq__a p + ul { margin-top: 10px; }
+.faq__a ul { list-style: none; padding: 0; display: grid; gap: 6px; }
+.faq__a li { position: relative; padding-left: 26px; }
+.faq__a li::before { content: "✓"; position: absolute; left: 0; top: 3px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; color: #fff; background: linear-gradient(135deg, #7a1fc0, #A62BEB); }
+.faq__a b { color: #fff; font-weight: 600; } .faq__a a { color: #d9b8ff; }
+.faq__final { margin-top: 40px; padding: clamp(28px, 5vw, 64px); border-radius: 32px; position: relative; overflow: hidden;
+  background: radial-gradient(60% 80% at 90% 0%, rgba(217,184,255,.35), transparent 60%), linear-gradient(160deg, rgba(166,43,235,.3), rgba(30,10,50,.4) 60%, rgba(255,255,255,.04));
+  border: 1px solid rgba(217,184,255,.26); -webkit-backdrop-filter: blur(var(--blur-soft)) saturate(180%); backdrop-filter: blur(var(--blur-soft)) saturate(180%); box-shadow: var(--glass-hi), 0 40px 90px -30px rgba(122,31,192,.6); }
+.faq__final::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 18px); }
+.faq__final h3 { position: relative; font-size: clamp(24px, 3vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; max-width: 30ch; margin: 8px 0 14px; }
+.faq__final .ctas { position: relative; flex-wrap: wrap; }
+@media (max-width: 860px) { .faq__list { columns: 1; } .faq__a { padding-left: 22px; } .faq__q { font-size: 16px; } }

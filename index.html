@@ -41,40 +41,218 @@
   <script src="assets/js/carousel.js" defer></script>
   <script src="assets/js/features.js" defer></script>
   <script src="assets/js/compare.js" defer></script>
+  <script src="assets/js/faq.js" defer></script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://tursiopsx.online/#org",
-        "name": "Tursiops X",
-        "url": "https://tursiopsx.online/",
-        "logo": "https://tursiopsx.online/assets/favicon.svg",
-        "areaServed": { "@type": "Country", "name": "Moçambique" },
-        "slogan": "O Sistema Operacional da Força de Trabalho Africana."
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://tursiopsx.online/#org",
+      "name": "Tursiops X",
+      "url": "https://tursiopsx.online/",
+      "logo": "https://tursiopsx.online/assets/favicon.svg",
+      "areaServed": {
+        "@type": "Country",
+        "name": "Moçambique"
       },
-      {
-        "@type": "WebSite",
-        "@id": "https://tursiopsx.online/#site",
-        "url": "https://tursiopsx.online/",
-        "name": "Tursiops X",
-        "inLanguage": "pt-MZ",
-        "publisher": { "@id": "https://tursiopsx.online/#org" }
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "Tursiops X",
-        "applicationCategory": "BusinessApplication",
-        "applicationSubCategory": "Recursos Humanos e Payroll",
-        "operatingSystem": "Web",
-        "inLanguage": "pt-MZ",
-        "description": "Sistema operacional de RH e Payroll para empresas moçambicanas: INSS, IRPS, contratos, recrutamento, desempenho, formação, analytics e IA.",
-        "publisher": { "@id": "https://tursiopsx.online/#org" },
-        "offers": { "@type": "Offer", "availability": "https://schema.org/PreOrder", "description": "Preço sob consulta" }
+      "slogan": "O Sistema Operacional da Força de Trabalho Africana."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://tursiopsx.online/#site",
+      "url": "https://tursiopsx.online/",
+      "name": "Tursiops X",
+      "inLanguage": "pt-MZ",
+      "publisher": {
+        "@id": "https://tursiopsx.online/#org"
       }
-    ]
-  }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Tursiops X",
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "Recursos Humanos e Payroll",
+      "operatingSystem": "Web",
+      "inLanguage": "pt-MZ",
+      "description": "Sistema operacional de RH e Payroll para empresas moçambicanas: INSS, IRPS, contratos, recrutamento, desempenho, formação, analytics e IA.",
+      "publisher": {
+        "@id": "https://tursiopsx.online/#org"
+      },
+      "offers": {
+        "@type": "Offer",
+        "availability": "https://schema.org/PreOrder",
+        "description": "Preço sob consulta"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://tursiopsx.online/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O Tursiops X é apenas mais um software de RH?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. O Tursiops X foi concebido como um Workforce Intelligence Operating System : uma plataforma que integra gestão de colaboradores, recrutamento, desempenho, automação de processos, analytics e inteligência artificial num único ecossistema. Enquanto a maioria das soluções ajuda apenas a registar dados, o Tursiops X foi criado para ajudar a tomar decisões."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Actualmente utilizamos Excel. Porque deveríamos mudar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O Excel é excelente para cálculos. Não foi criado para gerir pessoas. Quando uma empresa cresce, os ficheiros multiplicam-se, as versões tornam-se difíceis de controlar e a informação fica dispersa entre departamentos. O Tursiops X centraliza a informação dos colaboradores, automatiza processos e elimina a dependência de folhas de cálculo dispersas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Já temos um software de RH. Qual é a diferença?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A verdadeira questão não é ter um software. É saber se o sistema actual consegue responder instantaneamente a perguntas como: Quem apresenta maior risco de saída?; Que departamento tem mais absentismo?; Quanto custa a rotatividade actual?; Qual a produtividade por equipa?; Onde estão os maiores riscos operacionais?; Se não consegue responder a estas perguntas, está a gerir informação, não inteligência."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O sistema é adequado para empresas moçambicanas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O Tursiops X está a ser desenhado especificamente para a realidade empresarial moçambicana: INSS, IRPS, Lei do Trabalho e os processos e desafios operacionais das organizações locais. O objectivo é uma adopção mais rápida e uma experiência mais intuitiva para equipas nacionais."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "A implementação é complicada?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. A nossa equipa acompanha todo o processo. Incluímos: Configuração da plataforma; Estrutura organizacional; Migração de dados; Formação das equipas; Suporte especializado; Acompanhamento pós-implementação; O objectivo é reduzir ao mínimo o esforço necessário por parte da sua organização."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto tempo demora a implementação?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Depende da complexidade da organização. Estimativa indicativa: PME: 1 a 3 semanas; Média empresa: 2 a 6 semanas; Grande empresa: 1 a 3 meses; O foco é garantir qualidade e adopção efectiva, não apenas instalar software. O prazo concreto é definido no diagnóstico."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Os nossos dados estão espalhados por vários ficheiros. Podemos migrá-los?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. A nossa equipa apoia a migração de dados provenientes de: Excel; Google Sheets; Bases de dados internas; Sistemas legados; Registos administrativos existentes;"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Os colaboradores vão conseguir utilizar a plataforma facilmente?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. A simplicidade operacional é uma das maiores prioridades do Tursiops X. A plataforma é criada para pessoas que trabalham diariamente com RH, não para equipas técnicas. O objectivo é que os utilizadores comecem a operar após uma breve formação."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O sistema funciona para empresas pequenas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. O Tursiops X foi desenhado para acompanhar todas as fases de crescimento, de 10 a 5.000 colaboradores. A plataforma cresce à medida que a organização evolui."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "E se a nossa empresa tiver várias filiais?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sem problema. O Tursiops X suporta estruturas empresariais complexas, a partir de uma única plataforma: Multidepartamento; Múltiplas filiais; Multiempresa; Diferentes localizações; Diferentes estruturas organizacionais;"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O Tursiops X ajuda no recrutamento?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. A plataforma inclui ferramentas para: Gestão de vagas; Banco de talentos; Triagem de candidatos; Pipeline de recrutamento; Histórico de processos; Avaliação de candidatos; O objectivo é reduzir o tempo necessário para encontrar e contratar talento qualificado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Como é que a Inteligência Artificial ajuda o departamento de RH?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A IA do Tursiops X actua como um assistente estratégico. Pode ajudar a identificar: Tendências de absentismo; Indicadores de rotatividade; Equipas com baixa produtividade; Necessidades de formação; Tendências organizacionais; Permitindo aos gestores tomar decisões mais rápidas e fundamentadas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "A Inteligência Artificial substitui o departamento de RH?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não. A IA não substitui pessoas. A IA elimina trabalho repetitivo. O objectivo é libertar tempo para que os profissionais de RH se foquem em actividades estratégicas: Desenvolvimento de talento; Cultura organizacional; Liderança; Retenção; Crescimento das equipas;"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O sistema ajuda a reduzir custos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "É esse o objectivo. Os ganhos esperados vêm da redução de: Trabalho administrativo repetitivo; Erros operacionais; Tempo de processamento; Dependência de processos manuais; Retrabalho; A centralização da informação melhora a eficiência operacional. Use a calculadora acima para estimar o custo actual."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Como é que o Tursiops X ajuda o CEO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "O CEO passa a ter visibilidade sobre toda a força de trabalho, através de dashboards executivos: Crescimento da organização; Produtividade; Estrutura de equipas; Indicadores estratégicos; Riscos operacionais; Tendências de retenção;"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Como é que o Tursiops X ajuda o CFO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para o CFO, o foco é controlo e previsibilidade: Controlo dos custos com pessoal; Maior visibilidade financeira; Menor risco operacional; Dados consistentes para decisão; Melhor planeamento da força de trabalho;"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Os dados dos colaboradores estão seguros?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A segurança e a confidencialidade da informação são uma prioridade de desenho. A plataforma usa controlo de acesso baseado em permissões e níveis de autorização, para que cada utilizador veja apenas a informação necessária à sua função. Os detalhes de alojamento e protecção de dados são apresentados na proposta."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "O que acontece se precisarmos de suporte?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Terá acesso à nossa equipa de suporte especializada. O objectivo não é apenas resolver problemas técnicos. É garantir que a sua organização retira o máximo valor da plataforma."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "E se não estivermos satisfeitos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Trabalhamos com uma abordagem orientada a resultados, acompanhando a implementação e a adopção para garantir que os objectivos definidos são atingidos. É esse o princípio da Workforce Efficiency Guarantee™ , com condições definidas em proposta escrita."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Porque escolher o Tursiops X em vez de continuar como estamos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Porque continuar como está tem um custo invisível. Todos os meses perde-se tempo, produtividade e capacidade de crescimento com processos manuais, informação dispersa e decisões tomadas sem dados. O Tursiops X não é apenas uma ferramenta. É a infra-estrutura para transformar o RH num centro de inteligência, desempenho e crescimento."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 </head>
 <body>
@@ -88,6 +266,7 @@
       <a href="#modulos">Funcionalidades</a>
       <a href="#para-quem">Para quem</a>
       <a href="#pacotes">Planos</a>
+          <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn--sm" href="#demo" data-track="nav_demo">Agendar Demonstração</a>
   </div>
@@ -108,6 +287,7 @@
           <a href="#modulos">Funcionalidades</a>
           <a href="#para-quem">Para quem</a>
           <a href="#pacotes">Planos</a>
+          <a href="#faq">FAQ</a>
         </nav>
         <a class="btn btn--sm" href="#demo" data-track="hero_nav_demo">Agendar Demonstração</a>
       </header>
@@ -489,7 +669,116 @@
   </div>
 </section>
 
-<!-- 15 · CTA FINAL + FORMULÁRIO -->
+<!-- 15 · FAQ -->
+<section class="sec faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <p class="eyebrow">Perguntas frequentes</p>
+    <h2 class="h2" id="faq-title">Tudo o que precisa de saber <span class="grad">antes de escolher o Tursiops X.</span></h2>
+    <p class="lede">Para CEOs, CFOs, Directores e Gestores de RH.</p>
+    <div class="faq__filters" role="toolbar" aria-label="Filtrar perguntas por perfil">
+      <button type="button" class="on" data-filter="all" aria-pressed="true">Todas</button>
+      <button type="button" data-filter="ceo" aria-pressed="false">CEO</button>
+      <button type="button" data-filter="cfo" aria-pressed="false">CFO</button>
+      <button type="button" data-filter="rh" aria-pressed="false">RH</button>
+      <button type="button" data-filter="impl" aria-pressed="false">Implementação</button>
+      <button type="button" data-filter="ia" aria-pressed="false">IA e dados</button>
+    </div>
+    <div class="faq__list">
+      <details class="faq__item" data-tags="geral" id="faq-1">
+        <summary><span class="faq__n">01</span><span class="faq__q">O Tursiops X é apenas mais um software de RH?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Não.</p><p>O Tursiops X foi concebido como um <b>Workforce Intelligence Operating System</b>: uma plataforma que integra gestão de colaboradores, recrutamento, desempenho, automação de processos, analytics e inteligência artificial num único ecossistema.</p><p>Enquanto a maioria das soluções ajuda apenas a registar dados, o Tursiops X foi criado para ajudar a tomar decisões.</p></div>
+      </details>
+      <details class="faq__item" data-tags="geral" id="faq-2">
+        <summary><span class="faq__n">02</span><span class="faq__q">Actualmente utilizamos Excel. Porque deveríamos mudar?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>O Excel é excelente para cálculos. Não foi criado para gerir pessoas.</p><p>Quando uma empresa cresce, os ficheiros multiplicam-se, as versões tornam-se difíceis de controlar e a informação fica dispersa entre departamentos.</p><p>O Tursiops X centraliza a informação dos colaboradores, automatiza processos e elimina a dependência de folhas de cálculo dispersas.</p></div>
+      </details>
+      <details class="faq__item" data-tags="geral ia" id="faq-3">
+        <summary><span class="faq__n">03</span><span class="faq__q">Já temos um software de RH. Qual é a diferença?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>A verdadeira questão não é ter um software. É saber se o sistema actual consegue responder instantaneamente a perguntas como:</p><ul><li>Quem apresenta maior risco de saída?</li><li>Que departamento tem mais absentismo?</li><li>Quanto custa a rotatividade actual?</li><li>Qual a produtividade por equipa?</li><li>Onde estão os maiores riscos operacionais?</li></ul><p>Se não consegue responder a estas perguntas, está a gerir informação, não inteligência.</p></div>
+      </details>
+      <details class="faq__item" data-tags="geral" id="faq-4">
+        <summary><span class="faq__n">04</span><span class="faq__q">O sistema é adequado para empresas moçambicanas?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Sim. O Tursiops X está a ser desenhado especificamente para a realidade empresarial moçambicana: INSS, IRPS, Lei do Trabalho e os processos e desafios operacionais das organizações locais.</p><p>O objectivo é uma adopção mais rápida e uma experiência mais intuitiva para equipas nacionais.</p></div>
+      </details>
+      <details class="faq__item" data-tags="impl" id="faq-5">
+        <summary><span class="faq__n">05</span><span class="faq__q">A implementação é complicada?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Não. A nossa equipa acompanha todo o processo. Incluímos:</p><ul><li>Configuração da plataforma</li><li>Estrutura organizacional</li><li>Migração de dados</li><li>Formação das equipas</li><li>Suporte especializado</li><li>Acompanhamento pós-implementação</li></ul><p>O objectivo é reduzir ao mínimo o esforço necessário por parte da sua organização.</p></div>
+      </details>
+      <details class="faq__item" data-tags="impl" id="faq-6">
+        <summary><span class="faq__n">06</span><span class="faq__q">Quanto tempo demora a implementação?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Depende da complexidade da organização. Estimativa indicativa:</p><ul><li>PME: 1 a 3 semanas</li><li>Média empresa: 2 a 6 semanas</li><li>Grande empresa: 1 a 3 meses</li></ul><p>O foco é garantir qualidade e adopção efectiva, não apenas instalar software. O prazo concreto é definido no diagnóstico.</p></div>
+      </details>
+      <details class="faq__item" data-tags="impl" id="faq-7">
+        <summary><span class="faq__n">07</span><span class="faq__q">Os nossos dados estão espalhados por vários ficheiros. Podemos migrá-los?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Sim. A nossa equipa apoia a migração de dados provenientes de:</p><ul><li>Excel</li><li>Google Sheets</li><li>Bases de dados internas</li><li>Sistemas legados</li><li>Registos administrativos existentes</li></ul></div>
+      </details>
+      <details class="faq__item" data-tags="rh" id="faq-8">
+        <summary><span class="faq__n">08</span><span class="faq__q">Os colaboradores vão conseguir utilizar a plataforma facilmente?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Sim. A simplicidade operacional é uma das maiores prioridades do Tursiops X.</p><p>A plataforma é criada para pessoas que trabalham diariamente com RH, não para equipas técnicas. O objectivo é que os utilizadores comecem a operar após uma breve formação.</p></div>
+      </details>
+      <details class="faq__item" data-tags="geral" id="faq-9">
+        <summary><span class="faq__n">09</span><span class="faq__q">O sistema funciona para empresas pequenas?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Sim. O Tursiops X foi desenhado para acompanhar todas as fases de crescimento, de 10 a 5.000 colaboradores.</p><p>A plataforma cresce à medida que a organização evolui.</p></div>
+      </details>
+      <details class="faq__item" data-tags="ceo" id="faq-10">
+        <summary><span class="faq__n">10</span><span class="faq__q">E se a nossa empresa tiver várias filiais?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Sem problema. O Tursiops X suporta estruturas empresariais complexas, a partir de uma única plataforma:</p><ul><li>Multidepartamento</li><li>Múltiplas filiais</li><li>Multiempresa</li><li>Diferentes localizações</li><li>Diferentes estruturas organizacionais</li></ul></div>
+      </details>
+      <details class="faq__item" data-tags="rh" id="faq-11">
+        <summary><span class="faq__n">11</span><span class="faq__q">O Tursiops X ajuda no recrutamento?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Sim. A plataforma inclui ferramentas para:</p><ul><li>Gestão de vagas</li><li>Banco de talentos</li><li>Triagem de candidatos</li><li>Pipeline de recrutamento</li><li>Histórico de processos</li><li>Avaliação de candidatos</li></ul><p>O objectivo é reduzir o tempo necessário para encontrar e contratar talento qualificado.</p></div>
+      </details>
+      <details class="faq__item" data-tags="ia" id="faq-12">
+        <summary><span class="faq__n">12</span><span class="faq__q">Como é que a Inteligência Artificial ajuda o departamento de RH?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>A IA do Tursiops X actua como um assistente estratégico. Pode ajudar a identificar:</p><ul><li>Tendências de absentismo</li><li>Indicadores de rotatividade</li><li>Equipas com baixa produtividade</li><li>Necessidades de formação</li><li>Tendências organizacionais</li></ul><p>Permitindo aos gestores tomar decisões mais rápidas e fundamentadas.</p></div>
+      </details>
+      <details class="faq__item" data-tags="ia rh" id="faq-13">
+        <summary><span class="faq__n">13</span><span class="faq__q">A Inteligência Artificial substitui o departamento de RH?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Não. A IA não substitui pessoas. A IA elimina trabalho repetitivo.</p><p>O objectivo é libertar tempo para que os profissionais de RH se foquem em actividades estratégicas:</p><ul><li>Desenvolvimento de talento</li><li>Cultura organizacional</li><li>Liderança</li><li>Retenção</li><li>Crescimento das equipas</li></ul></div>
+      </details>
+      <details class="faq__item" data-tags="cfo" id="faq-14">
+        <summary><span class="faq__n">14</span><span class="faq__q">O sistema ajuda a reduzir custos?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>É esse o objectivo. Os ganhos esperados vêm da redução de:</p><ul><li>Trabalho administrativo repetitivo</li><li>Erros operacionais</li><li>Tempo de processamento</li><li>Dependência de processos manuais</li><li>Retrabalho</li></ul><p>A centralização da informação melhora a eficiência operacional. Use a calculadora acima para estimar o custo actual.</p></div>
+      </details>
+      <details class="faq__item" data-tags="ceo" id="faq-15">
+        <summary><span class="faq__n">15</span><span class="faq__q">Como é que o Tursiops X ajuda o CEO?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>O CEO passa a ter visibilidade sobre toda a força de trabalho, através de dashboards executivos:</p><ul><li>Crescimento da organização</li><li>Produtividade</li><li>Estrutura de equipas</li><li>Indicadores estratégicos</li><li>Riscos operacionais</li><li>Tendências de retenção</li></ul></div>
+      </details>
+      <details class="faq__item" data-tags="cfo" id="faq-16">
+        <summary><span class="faq__n">16</span><span class="faq__q">Como é que o Tursiops X ajuda o CFO?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Para o CFO, o foco é controlo e previsibilidade:</p><ul><li>Controlo dos custos com pessoal</li><li>Maior visibilidade financeira</li><li>Menor risco operacional</li><li>Dados consistentes para decisão</li><li>Melhor planeamento da força de trabalho</li></ul></div>
+      </details>
+      <details class="faq__item" data-tags="ia" id="faq-17">
+        <summary><span class="faq__n">17</span><span class="faq__q">Os dados dos colaboradores estão seguros?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>A segurança e a confidencialidade da informação são uma prioridade de desenho.</p><p>A plataforma usa controlo de acesso baseado em permissões e níveis de autorização, para que cada utilizador veja apenas a informação necessária à sua função. Os detalhes de alojamento e protecção de dados são apresentados na proposta.</p></div>
+      </details>
+      <details class="faq__item" data-tags="impl" id="faq-18">
+        <summary><span class="faq__n">18</span><span class="faq__q">O que acontece se precisarmos de suporte?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Terá acesso à nossa equipa de suporte especializada.</p><p>O objectivo não é apenas resolver problemas técnicos. É garantir que a sua organização retira o máximo valor da plataforma.</p></div>
+      </details>
+      <details class="faq__item" data-tags="impl" id="faq-19">
+        <summary><span class="faq__n">19</span><span class="faq__q">E se não estivermos satisfeitos?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Trabalhamos com uma abordagem orientada a resultados, acompanhando a implementação e a adopção para garantir que os objectivos definidos são atingidos.</p><p>É esse o princípio da <a href="#garantia">Workforce Efficiency Guarantee™</a>, com condições definidas em proposta escrita.</p></div>
+      </details>
+      <details class="faq__item" data-tags="ceo cfo" id="faq-20">
+        <summary><span class="faq__n">20</span><span class="faq__q">Porque escolher o Tursiops X em vez de continuar como estamos?</span><i class="faq__ic" aria-hidden="true"></i></summary>
+        <div class="faq__a"><p>Porque continuar como está tem um custo invisível.</p><p>Todos os meses perde-se tempo, produtividade e capacidade de crescimento com processos manuais, informação dispersa e decisões tomadas sem dados.</p><p>O Tursiops X não é apenas uma ferramenta. É a infra-estrutura para transformar o RH num centro de inteligência, desempenho e crescimento.</p></div>
+      </details>
+    </div>
+    <div class="faq__final reveal">
+      <p class="eyebrow">A pergunta final</p>
+      <h3>O que mudaria na sua organização se pudesse reduzir drasticamente o trabalho administrativo, ganhar visibilidade sobre a força de trabalho, decidir melhor e crescer sem aumentar a complexidade operacional?</h3>
+      <p class="lede">É exactamente para isso que o Tursiops X está a ser criado.</p>
+      <div class="ctas">
+        <a class="btn" href="#demo" data-intent-set="demo" data-plan="" data-track="faq_demo">Agendar Demonstração Personalizada <i aria-hidden="true">→</i></a>
+        <a class="btn btn--ghost" href="#demo" data-intent-set="specialist" data-plan="" data-track="faq_specialist">Falar com um Especialista</a>
+        <a class="btn btn--ghost" href="#plataforma" data-track="faq_platform"><span aria-hidden="true">▶</span> Ver a Plataforma em Acção</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 · CTA FINAL + FORMULÁRIO -->
 <section class="sec final" id="demo" aria-labelledby="demo-title">
   <div class="wrap split">
     <div>

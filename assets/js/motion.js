@@ -63,13 +63,15 @@
   if (chat) {
     const qs = Array.from(chat.querySelectorAll("[data-type]")), ans = chat.querySelector(".a");
     const full = qs.map(q => q.textContent);
-    qs.forEach(q => { q.style.minHeight = q.offsetHeight + "px"; q.textContent = ""; q.style.opacity = 0; });
+    // Full text stays in the DOM (visually hidden) for screen readers and crawlers; the typed copy is decorative.
+    const outs = qs.map(q => { q.style.minHeight = q.offsetHeight + "px"; const t = q.textContent;
+      q.innerHTML = '<span class="sr-only"></span><span class="tw" aria-hidden="true"></span>'; q.firstChild.textContent = t; q.style.opacity = 0; return q.lastChild; });
     g.set(ans, { opacity: 0, y: 14 });
     const tw = g.timeline({ paused: true });
     qs.forEach((q, i) => {
       const o = { n: 0 };
       tw.set(q, { opacity: 1 }).to(o, { n: full[i].length, duration: full[i].length * .028, ease: "none",
-        onUpdate: () => { q.textContent = full[i].slice(0, Math.round(o.n)); }, onComplete: () => { q.textContent = full[i]; } }).to({}, { duration: .25 });
+        onUpdate: () => { outs[i].textContent = full[i].slice(0, Math.round(o.n)); }, onComplete: () => { outs[i].textContent = full[i]; } }).to({}, { duration: .25 });
     });
     tw.to(ans, { opacity: 1, y: 0, duration: .7, ease });
     ScrollTrigger.create({ trigger: chat, start: "top 75%", once: true, onEnter: () => tw.play() });
