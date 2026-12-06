@@ -57,7 +57,7 @@
     "(min-width: 901px)": () => {
       const steps = $$(".step");
       g.set(steps, { opacity: .25 });
-      const t = g.timeline({ scrollTrigger: { trigger: ".steps", start: "top 30%", end: "+=600", scrub: .6, pin: "#plataforma .wrap", anticipatePin: 1 } });
+      const t = g.timeline({ scrollTrigger: { trigger: ".steps", start: "top 25%", end: "+=500", scrub: .6, pin: ".steps", anticipatePin: 1 } });
       steps.forEach(s => t.to(s, { opacity: 1, duration: 1 }).to(s.querySelector(".num"), { scale: 1.4, transformOrigin: "left center", duration: .5 }, "<"));
     }
   });

@@ -190,3 +190,4 @@ ul { padding: 0; list-style: none; }
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s, transform .7s; }
 .js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; } .js .hero__words span { animation: none; color: var(--ink); } html { scroll-behavior: auto; } }
+.panel-cta { margin-top: 28px; justify-content: center; }
