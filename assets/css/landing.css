@@ -191,3 +191,132 @@ ul { padding: 0; list-style: none; }
 .js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; } .js .hero__words span { animation: none; color: var(--ink); } html { scroll-behavior: auto; } }
 .panel-cta { margin-top: 28px; justify-content: center; }
+
+/* =====================================================================
+   GLASS SYSTEM — Frosted · Clear · Blur  (v2)
+   Glass only reads on top of colour, so the page gets fixed ambient light.
+   ===================================================================== */
+:root {
+  --glass-bg: rgba(255,255,255,.055);
+  --glass-bg-2: rgba(255,255,255,.09);
+  --glass-line: rgba(255,255,255,.14);
+  --glass-hi: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(255,255,255,.04);
+  --glass-shadow: 0 24px 60px -20px rgba(0,0,0,.6);
+  --blur-frost: 22px; --blur-soft: 40px; --blur-clear: 6px;
+}
+body { background: #05040a; }
+body::before {           /* ambient colour field behind all glass */
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(35% 30% at 12% 18%, rgba(122,31,192,.35), transparent 70%),
+    radial-gradient(30% 28% at 88% 40%, rgba(166,43,235,.28), transparent 70%),
+    radial-gradient(40% 30% at 30% 85%, rgba(60,20,110,.45), transparent 70%),
+    radial-gradient(25% 22% at 75% 92%, rgba(217,184,255,.10), transparent 70%);
+  filter: blur(20px);
+}
+/* All sections become dark & transparent so the light passes through */
+.sec, .sec--light, .sec--violet, .final, .hero { background: transparent; color: var(--ink); border-top-color: rgba(255,255,255,.06); }
+.sec--light .eyebrow, .sec--light .lede { color: #b9b9c2; }
+.sec--light .grad { background: linear-gradient(90deg, #cfcfcf, #fff 40%, var(--violet)); -webkit-background-clip: text; background-clip: text; }
+
+/* 1 · FROSTED — default for content cards */
+.pillar, .card, .plan, .calc, .form, .chips li, .step, .results li {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--blur-frost)) saturate(160%);
+  backdrop-filter: blur(var(--blur-frost)) saturate(160%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  color: var(--ink);
+}
+.card, .plan, .pillar, .calc, .form { border-radius: 26px; position: relative; overflow: hidden; }
+/* subtle frost grain + top sheen */
+.card::before, .plan::before, .pillar::before, .calc::before, .form::before, .hero-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 38%);
+}
+.card p, .plan .who, .calc__out span, .calc label { color: #bcbcc6; }
+.card:hover { border-color: rgba(166,43,235,.6); transform: translateY(-4px); background: var(--glass-bg-2); }
+
+/* 2 · CLEAR — highly transparent, crisp: process steps, results, chips */
+.steps { background: transparent; border: 0; gap: 12px; overflow: visible; }
+.step, .results li, .chips li {
+  background: rgba(255,255,255,.025);
+  -webkit-backdrop-filter: blur(var(--blur-clear)); backdrop-filter: blur(var(--blur-clear));
+  border-radius: 22px;
+}
+.results { border: 0; gap: 12px; }
+.results li { padding: 26px; border: 1px solid var(--glass-line); }
+.chips li { border-color: var(--glass-line); }
+
+/* 3 · BLUR — heavy, warm: highlighted plan, demo panel, chat, AI */
+.panel, .chat, .plan--hl {
+  background: linear-gradient(160deg, rgba(166,43,235,.22), rgba(30,10,50,.35) 60%, rgba(255,255,255,.04));
+  -webkit-backdrop-filter: blur(var(--blur-soft)) saturate(180%);
+  backdrop-filter: blur(var(--blur-soft)) saturate(180%);
+  border: 1px solid rgba(217,184,255,.22);
+  box-shadow: var(--glass-hi), 0 40px 90px -30px rgba(122,31,192,.55);
+  border-radius: 28px; color: var(--ink);
+}
+.panel__side { border-right-color: rgba(255,255,255,.08); }
+.kpis div { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); backdrop-filter: blur(8px); }
+.plan .btn--ghost { color: var(--ink); border-color: var(--glass-line); }
+.plan--hl .who { color: #d9c9ee; }
+.calc input[type=range] { accent-color: var(--violet); }
+.calc__out { border-top-color: rgba(255,255,255,.1); }
+.form input, .form select { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.14); }
+.nav { background: rgba(8,6,14,.55); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom-color: rgba(255,255,255,.08); }
+.btn--ghost { background: rgba(255,255,255,.06); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-color: rgba(255,255,255,.18); }
+.tag { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); }
+
+/* ---------------- HERO · premium glass card with reeded glow ---------------- */
+.hero { padding: clamp(28px, 6vw, 80px) 0 60px; }
+.hero-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: clamp(24px, 3vw, 36px);
+  padding: clamp(24px, 4.5vw, 64px);
+  min-height: min(calc(100vh - 140px), 760px);
+  display: flex; flex-direction: column; gap: clamp(18px, 2.4vw, 28px);
+  background: linear-gradient(160deg, rgba(40,30,70,.55), rgba(10,8,20,.75));
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 50px 120px -30px rgba(0,0,0,.8), 0 0 120px -20px rgba(122,31,192,.35);
+}
+/* light source: a curved violet beam, like the reference's blue arc */
+.hero-card__glow {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(28% 55% at 82% 32%, rgba(240,225,255,.95), rgba(217,184,255,.6) 25%, transparent 60%),
+    radial-gradient(45% 60% at 70% 60%, rgba(166,43,235,.95), rgba(122,31,192,.55) 40%, transparent 72%),
+    radial-gradient(60% 40% at 35% 85%, rgba(90,20,160,.7), transparent 70%);
+  filter: blur(18px) saturate(130%);
+}
+/* reeded / fluted glass: vertical ribs refract the glow */
+.hero-card__reeds {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.00) 0px, rgba(255,255,255,.07) 6px, rgba(255,255,255,.00) 12px,
+      rgba(0,0,0,.18) 18px, rgba(0,0,0,.00) 26px);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  mix-blend-mode: overlay;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+}
+.hero-card__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tagpill { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 8px 18px; font-size: 15px; color: #fff; background: rgba(255,255,255,.04); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hero-card__brand { font-size: 20px; }
+.hero-card .hero__title { color: #fff; max-width: 13ch; font-size: clamp(40px, 6.6vw, 104px); margin-top: auto; text-shadow: 0 2px 30px rgba(20,0,40,.35); }
+.hero-card .lede { color: rgba(255,255,255,.82); max-width: 52ch; }
+.hero-card__foot { display: flex; align-items: center; gap: 24px; margin-top: auto; padding-top: 12px; font-size: 14px; color: rgba(255,255,255,.85); }
+.hero-card__foot .rule { flex: 1; max-width: 220px; height: 1px; background: rgba(255,255,255,.6); margin-left: auto; }
+.hero__words { margin: 36px 0 0; color: rgba(255,255,255,.14); }
+@media (max-width: 640px) {
+  .hero-card { min-height: auto; }
+  .hero-card__foot { flex-direction: column; align-items: flex-start; }
+  .hero-card__foot .rule { margin-left: 0; width: 100%; max-width: none; }
+  :root { --blur-frost: 14px; --blur-soft: 24px; }   /* cheaper on phones */
+}
+/* Fallback where backdrop-filter is unsupported: keep contrast */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pillar, .card, .plan, .calc, .form, .step, .results li, .chips li { background: rgba(28,24,38,.92); }
+  .panel, .chat, .plan--hl { background: rgba(40,20,64,.95); }
+}

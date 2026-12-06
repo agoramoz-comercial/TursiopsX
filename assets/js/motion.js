@@ -15,11 +15,13 @@
   // Hero
   const tl = g.timeline({ defaults: { ease, duration: 1 } });
   const h1 = split(".hero__title");
-  if (h1) tl.from(h1.lines, { yPercent: 110, stagger: .12 });
-  tl.from(".hero .eyebrow", { opacity: 0, y: 12, duration: .6 }, 0)
-    .from(".hero__words span", { opacity: 0, y: 24, stagger: .06, duration: .7 }, "-=.6")
-    .from(".hero__foot > *", { opacity: 0, y: 24, stagger: .12 }, "-=.5")
-    .from(".promise", { opacity: 0, duration: .8 }, "-=.4");
+  if (h1) tl.from(h1.lines, { yPercent: 110, stagger: .12 }, .35);
+  tl.from(".hero-card", { opacity: 0, scale: .96, y: 30, duration: 1.2 }, 0)
+    .from(".hero-card__glow", { opacity: 0, xPercent: 20, duration: 2, ease: "power2.out" }, 0)
+    .from(".hero-card__top > *, .hero-card .lede, .hero-card .ctas, .hero-card__foot", { opacity: 0, y: 18, stagger: .1, duration: .8 }, .5)
+    .from(".hero__words span", { opacity: 0, y: 24, stagger: .06, duration: .7 }, "-=.4");
+  // Glow drifts slowly, like light behind reeded glass
+  g.to(".hero-card__glow", { xPercent: -8, yPercent: 6, duration: 6, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
   // Section titles: line mask reveal
   $$(".sec .h2, .final .h1").forEach(el => {
