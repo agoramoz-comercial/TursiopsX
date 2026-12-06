@@ -29,3 +29,8 @@ Observabilidade: OpenTelemetry → logs/métricas/traces; alertas de erro e segu
 | Deploy | CI/CD com gates de segurança, migrações reversíveis |
 | Feriados | tabela configurável por tenant e ano (nunca codificados) |
 | Notificações | fila com retries exponenciais, DLQ, preferências por utilizador |
+
+## ADR-002 — Stack do E0
+**Decisão:** Node 22 + TypeScript (strict) + Fastify 5 + PostgreSQL 16 + zod, sem ORM (SQL parametrizado), testes de integração Vitest contra Postgres real.
+**Razões:** uma só linguagem com o protótipo; Fastify tem hooks para impor política por rota; RLS exige controlo fino de transacções que um ORM esconderia.
+**Consequência:** o código vive em `app/` neste repositório; o site estático continua sem build e o deploy exclui `app/`.
