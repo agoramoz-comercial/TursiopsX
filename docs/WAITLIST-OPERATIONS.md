@@ -148,3 +148,8 @@ Other events: `cta_click` (every `data-track` element), `tab_select`, `builder_c
 | WCAG AA on main flows | ✅ Lighthouse accessibility 100; keyboard tabs, focus states, reduced motion |
 | Lighthouse mobile > 85 | ✅ Performance 97 · Accessibility 100 · Best practices 100 · SEO 100 (local) |
 | Main load < 3 s on a reasonable mobile connection | ✅ LCP 2.1 s (Lighthouse simulated mobile throttling) |
+
+## 7. Demo request payload (HR OS landing, `assets/js/landing.js`)
+`{ type: "demo_request", intent: "demo"|"specialist", lead: { name, email, company, role, employees, city, phone, plan }, consents, source: { utm, referrer, cta, page }, meta }`.
+POSTed to `TX_CONFIG.endpoint`; with no endpoint it is kept in localStorage `tx_demo_outbox` (demo mode).
+Before publishing, confirm the 90-day guarantee commercially and legally.

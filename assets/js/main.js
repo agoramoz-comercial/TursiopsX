@@ -464,7 +464,7 @@
     const hp = $("#f-hp").value;
     const elapsed = Date.now() - (startedAt || Date.now());
     const lastSent = store.get("tx_last_submit", 0);
-    if (hp) { location.href = "welcome.html"; return; }
+    if (hp) { location.href = (location.pathname.includes("/archive/") ? "../" : "") + "welcome.html"; return; }
     if (elapsed < 4000) { status.className = "form-status err-box"; status.textContent = "Submissão demasiado rápida. Reveja os dados e tente novamente."; return; }
     if (Date.now() - lastSent < 30000) { status.className = "form-status err-box"; status.textContent = "Acabámos de receber uma candidatura deste navegador. Aguarde alguns segundos."; return; }
 
@@ -501,7 +501,7 @@
       store.set("tx_last_submit", Date.now());
       store.sset("tx_applicant", { first: (data.name || "").split(" ")[0], segment: data.segment, email: data.email });
       track("waitlist_completed", { segment: data.segment, band: payload.internal.qualification && payload.internal.qualification.band });
-      location.href = "welcome.html?s=" + encodeURIComponent(data.segment);
+      location.href = (location.pathname.includes("/archive/") ? "../" : "") + "welcome.html?s=" + encodeURIComponent(data.segment);
     } catch (err) {
       btnSubmit.disabled = false;
       btnSubmit.firstChild.textContent = "Submit Early Access Application ";
