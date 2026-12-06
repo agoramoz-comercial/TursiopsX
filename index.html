@@ -24,6 +24,7 @@
   <script src="assets/js/landing.js" defer></script>
   <script src="assets/js/motion.js" defer></script>
   <script src="assets/js/carousel.js" defer></script>
+  <script src="assets/js/features.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para o conteúdo</a>
@@ -223,21 +224,67 @@
   </div>
 </section>
 
-<!-- 05 · MÓDULOS -->
-<section class="sec sec--light" id="modulos" aria-labelledby="mod-title">
-  <div class="wrap">
-    <p class="eyebrow">Funcionalidades</p>
-    <h2 class="h2" id="mod-title">Tudo o que o seu RH faz, num só sistema.</h2>
-    <div class="cards">
-      <article class="card reveal"><h3>Tursiops People</h3><p>Gestão completa de colaboradores.</p></article>
-      <article class="card reveal"><h3>Tursiops Pay</h3><p>Payroll inteligente: INSS, IRPS, folhas salariais e recibos.</p></article>
-      <article class="card reveal"><h3>Tursiops Recruit</h3><p>ATS e recrutamento: pipeline, banco de talentos e score de candidatos.</p></article>
-      <article class="card reveal"><h3>Tursiops Performance</h3><p>Gestão de desempenho: OKRs, KPIs e avaliações.</p></article>
-      <article class="card reveal"><h3>Tursiops Learn</h3><p>Academia corporativa.</p></article>
-      <article class="card reveal"><h3>Tursiops Compliance</h3><p>Monitorização de conformidade com a legislação laboral.</p></article>
-      <article class="card reveal"><h3>Tursiops Analytics</h3><p>Business Intelligence de RH.</p></article>
-      <article class="card reveal"><h3>Tursiops AI</h3><p>Assistente de RH alimentado por IA.</p></article>
+<!-- 05 · FUNCIONALIDADES (curved cosmic wall) -->
+<section class="sec fw" id="modulos" aria-labelledby="mod-title">
+  <div class="fw-stage" aria-label="Carrossel de funcionalidades">
+    <canvas class="fw-cosmos" aria-hidden="true"></canvas>
+    <ul class="fw-track">
+        <li class="fw-card fc0" tabindex="0" aria-label="Tursiops People: Gestão completa de colaboradores.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">◎</b>Tursiops People</span>
+          <div class="fw-widget"><ul><li>Ficha completa do colaborador</li><li>Documentos digitais</li><li>Organograma</li><li>Portal do colaborador</li></ul></div>
+          <p class="fw-desc">Gestão completa de colaboradores.</p>
+        </li>
+        <li class="fw-card fc1" tabindex="0" aria-label="Tursiops Pay: Payroll inteligente, sem folhas de cálculo.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">₪</b>Tursiops Pay</span>
+          <div class="fw-widget"><ul><li>INSS automático</li><li>IRPS automático</li><li>Folhas salariais</li><li>Recibos digitais</li></ul></div>
+          <p class="fw-desc">Payroll inteligente, sem folhas de cálculo.</p>
+        </li>
+        <li class="fw-card fc2" tabindex="0" aria-label="Tursiops Recruit: ATS e recrutamento com histórico.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">◇</b>Tursiops Recruit</span>
+          <div class="fw-widget"><ul><li>Pipeline de candidatos</li><li>Banco de talentos</li><li>Score de candidatos</li><li>Agenda de entrevistas</li></ul></div>
+          <p class="fw-desc">ATS e recrutamento com histórico.</p>
+        </li>
+        <li class="fw-card fc3" tabindex="0" aria-label="Tursiops Performance: Gestão de desempenho orientada a objectivos.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">◬</b>Tursiops Performance</span>
+          <div class="fw-widget"><ul><li>OKRs</li><li>KPIs</li><li>Avaliações</li><li>Planos de desenvolvimento</li></ul></div>
+          <p class="fw-desc">Gestão de desempenho orientada a objectivos.</p>
+        </li>
+        <li class="fw-card fc4" tabindex="0" aria-label="Tursiops Learn: Academia corporativa.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">✎</b>Tursiops Learn</span>
+          <div class="fw-widget"><ul><li>Trilhas de formação</li><li>Onboarding</li><li>Certificados</li><li>Biblioteca de cursos</li></ul></div>
+          <p class="fw-desc">Academia corporativa.</p>
+        </li>
+        <li class="fw-card fc5" tabindex="0" aria-label="Tursiops Compliance: Conformidade laboral monitorizada.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">✓</b>Tursiops Compliance</span>
+          <div class="fw-widget"><ul><li>Lei do Trabalho 13/2023</li><li>Salários mínimos sectoriais</li><li>Horas extra</li><li>Alertas de prazos</li></ul></div>
+          <p class="fw-desc">Conformidade laboral monitorizada.</p>
+        </li>
+        <li class="fw-card fc6" tabindex="0" aria-label="Tursiops Analytics: Business Intelligence de RH.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">▦</b>Tursiops Analytics</span>
+          <div class="fw-widget"><ul><li>Rotatividade</li><li>Absentismo</li><li>Custo por departamento</li><li>Relatórios de auditoria</li></ul></div>
+          <p class="fw-desc">Business Intelligence de RH.</p>
+        </li>
+        <li class="fw-card fc7" tabindex="0" aria-label="Tursiops AI: Assistente de RH alimentado por IA.">
+          <span class="fw-bg" aria-hidden="true"><i class="fw-orb"></i><i class="fw-ribs"></i><i class="fw-grain"></i></span>
+          <span class="fw-chip"><b aria-hidden="true">✦</b>Tursiops AI</span>
+          <div class="fw-widget"><ul><li>Director de RH digital</li><li>Perguntas em linguagem natural</li><li>Risco de saída</li><li>Resumos automáticos</li></ul></div>
+          <p class="fw-desc">Assistente de RH alimentado por IA.</p>
+        </li>
+    </ul>
+  </div>
+  <div class="wrap fw-foot">
+    <div>
+      <p class="eyebrow">Funcionalidades</p>
+      <h2 class="h2" id="mod-title">Tudo o que o seu RH faz.<br>Num só sistema.</h2>
     </div>
+    <p class="fw-list">Módulos:<br>People, Pay, Recruit, Performance, Learn, Compliance, Analytics e AI, integrados numa única plataforma.</p>
   </div>
 </section>
 

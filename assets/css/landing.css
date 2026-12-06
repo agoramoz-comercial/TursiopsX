@@ -530,3 +530,71 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-event
   background: radial-gradient(60% 60% at 65% 35%, var(--c3), transparent 70%), radial-gradient(80% 80% at 40% 70%, var(--c1), var(--c2)); }
 @media (max-width: 760px) { .cz { height: 640px; } .cz-stage { inset: 0 0 120px; } }
 @media (prefers-reduced-motion: reduce) { .cz-card.is-active .cz-orb { animation: none; } }
+
+/* =====================================================================
+   FEATURES · CURVED COSMIC WALL
+   ===================================================================== */
+.fw { padding: clamp(40px, 6vw, 90px) 0 clamp(70px, 9vw, 130px); overflow: hidden; position: relative; }
+.fw::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 50% at 70% 45%, rgba(122,31,192,.35), transparent 70%), radial-gradient(40% 40% at 20% 60%, rgba(40,20,120,.35), transparent 70%); }
+.fw-stage { position: relative; height: clamp(360px, 36vw, 520px); perspective: 1200px; perspective-origin: 40% 50%; touch-action: pan-y; cursor: grab; }
+.fw-stage:active { cursor: grabbing; }
+.fw-cosmos { position: absolute; inset: -60px 0; width: 100%; height: calc(100% + 120px); pointer-events: none; }
+.fw-track { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; transform-style: preserve-3d; }
+.fw-card { position: absolute; top: 50%; left: 0; width: var(--cw, 300px); height: var(--ch, 380px); margin-top: calc(var(--ch, 380px) / -2);
+  border-radius: 6px; overflow: hidden; color: #fff; outline: none; will-change: transform, filter;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.12) inset; transform-origin: 50% 50%;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 18px; user-select: none; }
+.fw-card:focus-visible { box-shadow: 0 0 0 3px var(--violet), 0 30px 60px -20px rgba(0,0,0,.7); }
+.fw-card.is-lit { filter: brightness(1.18) saturate(1.15); box-shadow: 0 0 60px -6px var(--b), 0 0 0 1px rgba(255,255,255,.35) inset; }
+.fw-bg { position: absolute; inset: 0; z-index: -1; background: linear-gradient(150deg, var(--a), var(--b) 45%, var(--c) 75%, var(--d)); }
+.fw-orb { position: absolute; inset: -25%;
+  background: radial-gradient(30% 34% at 70% 28%, rgba(255,255,255,.8), transparent 70%), radial-gradient(50% 50% at 30% 75%, var(--c), transparent 75%), radial-gradient(40% 40% at 85% 85%, var(--d), transparent 75%); }
+.fw-card.is-lit .fw-orb { animation: fwOrb 1.2s ease-out; }
+@keyframes fwOrb { 40% { transform: translate(-6%, 4%) scale(1.12); } }
+.fw-ribs { position: absolute; inset: 0; mix-blend-mode: overlay;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.12) 5px, rgba(255,255,255,0) 10px, rgba(0,0,0,.18) 15px, rgba(0,0,0,0) 22px); }
+.fw-grain { position: absolute; inset: 0; opacity: .22; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.fw-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; letter-spacing: -.01em;
+  padding: 7px 12px 7px 7px; border-radius: 999px; background: rgba(255,255,255,.24); border: 1px solid rgba(255,255,255,.4); text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+.fw-chip b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.9); color: #1a0b2e; font-size: 13px; }
+.fw-widget { background: rgba(255,255,255,.9); color: #141018; border-radius: 16px; padding: 12px 14px; box-shadow: 0 20px 40px -18px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.6) inset; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.fw-widget ul { list-style: none; margin: 0; padding: 0; }
+.fw-widget li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 500; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,.07); letter-spacing: -.01em; }
+.fw-widget li:last-child { border: 0; }
+.fw-widget li::before { content: "✓"; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; color: #fff; background: linear-gradient(135deg, var(--a), var(--c)); }
+.fw-card:hover .fw-widget { transform: translateY(-6px) scale(1.02); }
+.fw-desc { font-size: 13px; font-weight: 500; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+/* extended colour stories (same families as the Platform, richer) */
+.fc0 { --a:#2a0a5e; --b:#7a1fc0; --c:#c084fc; --d:#4338ca; }   /* People · violeta→lavanda→índigo */
+.fc1 { --a:#ff5f6d; --b:#ff3d8b; --c:#ffb347; --d:#ff7e5f; }   /* Pay · coral→rosa→âmbar */
+.fc2 { --a:#004e64; --b:#00a6a6; --c:#5eead4; --d:#2563eb; }   /* Recruit · verde-água→ciano→azul */
+.fc3 { --a:#1e3a8a; --b:#3b82f6; --c:#a78bfa; --d:#6d28d9; }   /* Performance · azul→violeta */
+.fc4 { --a:#f59e0b; --b:#f97316; --c:#ec4899; --d:#fde68a; }   /* Learn · âmbar→laranja→magenta */
+.fc5 { --a:#064e3b; --b:#10b981; --c:#a7f3d0; --d:#047857; }   /* Compliance · verde→menta→esmeralda */
+.fc6 { --a:#831843; --b:#db2777; --c:#f9a8d4; --d:#7e22ce; }   /* Analytics · magenta→rosa→violeta */
+.fc7 { --a:#c4b5fd; --b:#f5f3ff; --c:#a5f3fc; --d:#f0abfc; }   /* AI · iridescente */
+.fc7 { color: #1a0b2e; } .fc7 .fw-desc, .fc7 .fw-chip { text-shadow: none; } .fc7 .fw-chip { background: rgba(255,255,255,.55); }
+.fw-foot { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end; margin-top: clamp(28px, 4vw, 56px); }
+.fw-foot .h2 { margin-bottom: 0; max-width: none; }
+.fw-list { font-size: clamp(15px, 1.3vw, 19px); color: rgba(255,255,255,.85); line-height: 1.5; }
+@media (max-width: 760px) {
+  .fw-stage { height: 360px; }
+  .fw-foot { grid-template-columns: 1fr; }
+}
+/* static fallback: no JS or reduced motion → native horizontal scroll */
+.fw-static .fw-track { position: static; display: flex; gap: 14px; overflow-x: auto; padding: 0 20px; height: 100%; align-items: center; scroll-snap-type: x mandatory; }
+.fw-static .fw-card { position: relative; top: auto; margin-top: 0; flex: none; scroll-snap-align: center; }
+.fw-static .fw-cosmos { display: none; }
+html.no-js .fw-track { position: static; display: flex; gap: 14px; overflow-x: auto; padding: 0 20px; height: 100%; align-items: center; }
+html.no-js .fw-card { position: relative; top: auto; margin-top: 0; flex: none; }
+@media (prefers-reduced-motion: reduce) { .fw-orb { animation: none; } }
+@media (max-width: 760px) {
+  .fw-stage { height: 400px; }
+  .fw-card { padding: 14px; }
+  .fw-chip { font-size: 13px; }
+  .fw-widget { padding: 8px 12px; }
+  .fw-widget li { font-size: 12.5px; padding: 6px 0; }
+  .fw-desc { font-size: 12px; }
+}
