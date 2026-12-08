@@ -12,8 +12,10 @@ export const can = (perm) => session.me?.permissions?.[perm];
 const ROUTES = [
   { path: '', label: 'Início', group: 'Eu', load: () => import('./views/home.js') },
   { path: 'ferias', label: 'As minhas férias', group: 'Eu', show: () => can('leave.request'), load: () => import('./views/leave.js') },
+  { path: 'meu-plano', label: 'O meu plano', group: 'Eu', load: () => import('./views/learning.js').then((m) => ({ render: m.renderMine })) },
   { path: 'documentos', label: 'Os meus documentos', group: 'Eu', load: () => import('./views/documents.js') },
   { path: 'aprovacoes', label: 'Aprovações', group: 'Equipa', show: () => can('leave.approve'), load: () => import('./views/approvals.js') },
+  { path: 'integracao', label: 'Integração', group: 'Equipa', show: () => can('learning.manage') || can('leave.approve') === 'team', load: () => import('./views/learning.js').then((m) => ({ render: m.renderTeam })) },
   { path: 'calendario', label: 'Calendário', group: 'Equipa', show: () => can('leave.approve') || can('employee.read'), load: () => import('./views/calendar.js') },
   { path: 'colaboradores', label: 'Colaboradores', group: 'Empresa', show: () => can('employee.read') === 'tenant', load: () => import('./views/people.js') },
   { path: 'convites', label: 'Convites', group: 'Empresa', show: () => can('users.manage'), load: () => import('./views/invitations.js') },

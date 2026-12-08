@@ -15,6 +15,7 @@ import { FieldCipher } from '../../crypto/field.js';
 import { tokenHash, INVITE_TTL_DAYS } from './invitations.js';
 import { CONTRACT_TYPES, selfEmployeeId, today } from '../../people/service.js';
 import { parseCsv } from '../../people/csv.js';
+import { startPlan } from '../../learning/service.js';
 import {
   CONSENT_VERSION, STAGE_TRANSITIONS, STAGES, TERMINAL, bumpRetention, consentText, cvCategoryId, eraseExpiredCandidates,
   slugify, sourceOf, weightedScore, type Criterion, type Stage,
@@ -57,6 +58,7 @@ const HireIn = z.object({
   employeeNo: z.string().trim().min(1).max(30), hireDate: isoDate, jobTitle: z.string().trim().min(1).max(120).optional(),
   contractType: z.enum(CONTRACT_TYPES).optional(), orgUnitId: uuid.nullable().optional(), managerEmployeeId: uuid.nullable().optional(),
   workEmail: z.string().trim().toLowerCase().email().max(254).optional(), invite: z.boolean().default(true), version: z.number().int(),
+  learningTemplateId: uuid.optional(), mentorEmployeeId: uuid.optional(), supervisorEmployeeId: uuid.optional(),
 }).strict();
 const ImportIn = z.object({ csv: z.string().min(1).max(1_000_000), candidatesInformed: z.literal(true, { message: 'Confirme que os candidatos foram informados do tratamento dos dados.' }) }).strict();
 
@@ -345,12 +347,20 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
         await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'invitation.sent', resourceType: 'invitation', resourceId: invitationId!, diff: { roles: ['employee'], employeeId: empId }, ...ctx(req) });
       } catch (e) { if ((e as { code?: string }).code !== '23505') throw e; }
     }
+    // plano de integração "Dia 1" (opcional): começa na data de admissão, supervisor = chefia
+    let planId: string | null = null;
+    if (b.learningTemplateId) {
+      if (!p.grants.has('learning.manage')) throw forbidden();
+      try { planId = await startPlan(tx, { tenantId: p.tenantId, userId: p.userId, employeeId: empId, templateId: b.learningTemplateId, supervisorEmployeeId: b.supervisorEmployeeId ?? b.managerEmployeeId ?? a.hiring_manager_employee_id ?? null, mentorEmployeeId: b.mentorEmployeeId ?? null, startDate: b.hireDate }); }
+      catch (e) { const c = (e as { code?: string }).code; if (c === '23514') throw new HttpError(422, 'invalid_people', 'Supervisor e mentor têm de ser pessoas diferentes.'); if (c && /^[a-z_]+$/.test(c)) throw new HttpError(422, c, (e as Error).message); throw e; }
+      await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'learning.plan_started', resourceType: 'learning_plan', resourceId: planId, diff: { employeeId: empId, templateId: b.learningTemplateId }, ...ctx(req) });
+    }
     const r = (await tx.query("update application set stage = 'HIRED', hired_employee_id = $2, version = version + 1 where id = $1 returning version", [a.id, empId])).rows[0];
     await event(tx, p.tenantId, a.id, 'stage', p.userId, { from: 'OFFER', to: 'HIRED' });
     await bumpRetention(tx, a.candidate_id);
     await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'employee.created', resourceType: 'employee', resourceId: empId, diff: { employeeNo: b.employeeNo, fromApplication: a.id }, ...ctx(req) });
     await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'application.hired', resourceType: 'application', resourceId: a.id, diff: { employeeId: empId, invitationId }, ...ctx(req) });
-    return { employeeId: empId, invitationId, inviteSkipped: b.invite && !invitationId, version: r.version };
+    return { employeeId: empId, invitationId, planId, inviteSkipped: b.invite && !invitationId, version: r.version };
   });
 
   /** Pedido do titular: eliminar já o candidato (e CV). Só se não houver processo em curso. */

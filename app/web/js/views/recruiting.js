@@ -246,17 +246,23 @@ function scoreForm(a) {
 }
 
 async function hireCard(a, ctx) {
+  const tpls = ctx.can('learning.manage') ? (await get('/v1/learning-templates').catch(() => ({ items: [] }))).items.filter((t) => t.active) : [];
+  const emps = tpls.length ? (await get('/v1/employees').catch(() => ({ items: [] }))).items : [];
   const form = h('form.form', { novalidate: true },
     h('div.cols-3',
       field('N.º de colaborador', input('employeeNo', { required: true })),
       field('Data de admissão', input('hireDate', { type: 'date', required: true, value: todayIso() })),
       field('Email de trabalho', input('workEmail', { type: 'email', value: a.candidate.email }))),
+    tpls.length ? h('div.cols-2',
+      field('Plano de integração', h('select', { name: 'learningTemplateId' }, h('option', { value: '' }, '— Sem plano —'), tpls.map((t) => h('option', { value: t.id }, t.name))), 'Começa na data de admissão; supervisor = gestor que recruta.'),
+      field('Supervisor do plano', h('select', { name: 'supervisorEmployeeId' }, h('option', { value: '' }, '— Gestor que recruta —'), emps.map((e) => h('option', { value: e.id }, e.fullName))), 'Obrigatório se a vaga não tiver gestor.'),
+      field('Mentor (opcional)', h('select', { name: 'mentorEmployeeId' }, h('option', { value: '' }, '—'), emps.map((e) => h('option', { value: e.id }, e.fullName))))) : null,
     ctx.can('users.manage') ? h('label.check', h('input', { type: 'checkbox', name: 'invite', value: '1', checked: true }), h('span', 'Enviar convite de acesso (perfil Colaborador)')) : h('p.xs.muted', 'O convite de acesso é enviado por um Administrador em Convites.'),
     h('button.btn.btn--signal', { type: 'submit' }, 'Criar ficha e contratar'));
   form.addEventListener('submit', (ev) => { ev.preventDefault(); submitting(form, async () => {
     const d = formData(form);
-    const r = await post(`/v1/applications/${a.id}/hire`, optional({ employeeNo: d.employeeNo, hireDate: d.hireDate, workEmail: d.workEmail, invite: !!form.querySelector('[name=invite]')?.checked, version: a.version }));
-    toast(r.invitationId ? 'Ficha criada e convite enviado.' : 'Ficha criada.'); ctx.navigate(`colaboradores/${r.employeeId}`);
+    const r = await post(`/v1/applications/${a.id}/hire`, optional({ employeeNo: d.employeeNo, hireDate: d.hireDate, workEmail: d.workEmail, learningTemplateId: d.learningTemplateId, supervisorEmployeeId: d.supervisorEmployeeId, mentorEmployeeId: d.mentorEmployeeId, invite: !!form.querySelector('[name=invite]')?.checked, version: a.version }));
+    toast(`Ficha criada${r.invitationId ? ', convite enviado' : ''}${r.planId ? ', plano de integração iniciado' : ''}.`); ctx.navigate(`colaboradores/${r.employeeId}`);
   }); });
   return h('div.card.ocean', h('span.eyebrow', 'Contratar'), form);
 }

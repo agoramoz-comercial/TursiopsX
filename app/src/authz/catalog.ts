@@ -25,6 +25,7 @@ export const PERMISSIONS = {
   'document.read_restricted': 'Ver documentos altamente restritos',
   'job.manage': 'Criar e publicar vagas, gerir candidaturas',
   'candidate.read': 'Ver candidatos e avaliar (scorecard)',
+  'learning.manage': 'Gerir modelos e planos de integração',
   'report.read_sensitive': 'Incluir dados sensíveis em relatórios (não atribuída por defeito)',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
@@ -35,11 +36,11 @@ export const SYSTEM_ROLES: Record<'admin' | 'hr' | 'hr_medical' | 'manager' | 'e
   admin: { name: 'Administrador', grants: {
     'tenant.read': 'tenant', 'tenant.configure': 'tenant', 'users.read': 'tenant', 'users.manage': 'tenant',
     'roles.manage': 'tenant', 'audit.read': 'tenant', 'employee.read': 'tenant', 'employee.manage': 'tenant', 'leave.request': 'own',
-    'leave.approve': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant', 'job.manage': 'tenant', 'candidate.read': 'tenant' } },
+    'leave.approve': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant', 'job.manage': 'tenant', 'candidate.read': 'tenant', 'learning.manage': 'tenant' } },
   hr: { name: 'RH', grants: {
     'tenant.read': 'tenant', 'users.read': 'tenant', 'employee.read': 'tenant', 'employee.read_sensitive': 'tenant',
     'employee.manage': 'tenant', 'leave.request': 'own', 'leave.approve': 'tenant', 'contract.manage': 'tenant',
-    'document.manage': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant', 'leave.adjust': 'tenant', 'absence.manage': 'tenant', 'absence.read_confidential': 'tenant', 'job.manage': 'tenant', 'candidate.read': 'tenant' } },
+    'document.manage': 'tenant', 'report.export': 'tenant', 'leave.configure': 'tenant', 'leave.adjust': 'tenant', 'absence.manage': 'tenant', 'absence.read_confidential': 'tenant', 'job.manage': 'tenant', 'candidate.read': 'tenant', 'learning.manage': 'tenant' } },
   hr_medical: { name: 'RH (dados de saúde)', grants: { 'absence.read_restricted': 'tenant', 'document.read_restricted': 'tenant' } },
   manager: { name: 'Gestor', grants: {
     'tenant.read': 'tenant', 'employee.read': 'team', 'leave.request': 'own', 'leave.approve': 'team', 'report.export': 'team', 'absence.manage': 'team', 'candidate.read': 'team' } },

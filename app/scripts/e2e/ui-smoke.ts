@@ -297,11 +297,49 @@ try {
     await toastSays(admin, /Fase actualizada/);
     await admin.reload();
   }
+  await admin.goto(BASE + '/app/#/integracao'); await admin.reload();
+  await admin.getByRole('button', { name: 'Criar modelo de exemplo 30-60-90' }).click();
+  await toastSays(admin, /Modelo de exemplo criado/);
+  await admin.goBack(); await admin.reload();
   await admin.getByLabel('N.º de colaborador').fill('S-900');
+  await admin.getByLabel('Plano de integração').selectOption({ index: 1 });
+  await admin.getByLabel('Supervisor do plano').selectOption({ label: 'Gestora Sintética' });
   await shot(admin, '22-candidatura-contratar');
   await admin.getByRole('button', { name: 'Criar ficha e contratar' }).click();
-  await toastSays(admin, /Ficha criada/);
+  await toastSays(admin, /plano de integração iniciado/);
   step('scorecard com evidência, fases e contratação');
+
+  // ---------- 9. Integração "Dia 1": RH inicia plano → colaborador faz → supervisora confirma ----------
+  await admin.goto(BASE + '/app/#/integracao'); await admin.reload();
+  await admin.getByText('Iniciar plano de integração').click();
+  await admin.getByLabel('Colaborador', { exact: true }).selectOption({ label: 'Colaborador Sintético (002)' });
+  await admin.getByRole('button', { name: 'Iniciar plano' }).click();
+  await toastSays(admin, /Plano iniciado/);
+  await shot(admin, '23-plano-integracao-rh');
+  await employee.goto(BASE + '/app/#/meu-plano'); await employee.reload();
+  await employee.getByRole('heading', { name: 'O meu plano' }).waitFor();
+  await shot(employee, '24-meu-plano-telemovel');
+  const first = employee.locator('details.card', { hasText: 'Conhecer a equipa' });
+  await first.getByRole('button', { name: 'Marcar como feita' }).click();
+  await toastSays(employee, /Enviada ao supervisor/);
+  const quiz = employee.locator('details.card', { hasText: 'Ler as regras internas' });
+  await quiz.getByLabel('No TursiopsX, em "As minhas férias"').check();
+  await quiz.locator('textarea').fill('Ao meu mentor ou à Gestora Sintética.');
+  await quiz.getByRole('button', { name: 'Entregar teste' }).click();
+  await toastSays(employee, /supervisor corrige/);
+  step('colaborador marcou tarefa e entregou teste');
+  await manager.goto(BASE + '/app/#/integracao'); await manager.reload();
+  await manager.getByRole('link', { name: /Colaborador Sintético/ }).click();
+  await manager.getByRole('button', { name: 'Confirmar' }).click();
+  await toastSays(manager, /Tarefa confirmada/);
+  await manager.reload();
+  await manager.locator('label.pill', { hasText: /^Cumpre$/ }).first().click();
+  await shot(manager, '25-corrigir-teste-telemovel');
+  await manager.getByRole('button', { name: 'Guardar correcção' }).click();
+  await toastSays(manager, /Corrigido: 100/);
+  await employee.reload();
+  await employee.locator('.chip', { hasText: 'Aprovado' }).first().waitFor();
+  step('supervisora confirmou e corrigiu pela grelha');
 
   // ---------- 7. Segurança básica da página ----------
   const res = await admin.request.get(BASE + '/app/');
