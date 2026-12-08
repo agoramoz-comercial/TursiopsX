@@ -42,7 +42,7 @@ export function documentRoutes(app: FastifyInstance, o: AppOptions) {
   async function loadDoc(tx: Tx, req: FastifyRequest, p: Principal, raw: string) {
     const id = uuid.safeParse(raw); if (!id.success) throw notFound();
     const d = (await tx.query(`select d.*, d.expires_on::text exp, c.name category, c.classification, c.employee_can_view, c.manager_can_view, c.employee_can_upload
-                                 from document d join document_category c on c.id = d.category_id where d.id = $1`, [id.data])).rows[0];
+                                 from document d join document_category c on c.id = d.category_id where d.id = $1 and c.system_key is null`, [id.data])).rows[0];
     if (!d) {
       const t = (await tx.query('select document_tenant_of($1) t', [id.data])).rows[0].t;
       if (t) await securityEvent(db, 'security.cross_tenant_attempt', { resource: 'document', id: id.data }, { tenantId: p.tenantId, userId: p.userId, ...ctx(req) });
@@ -61,7 +61,7 @@ export function documentRoutes(app: FastifyInstance, o: AppOptions) {
   // ---------- categorias (E3-2) ----------
   secured(app, db, 'GET', '/v1/document-categories', { auth: 'session', permission: 'tenant.read' }, async ({ tx }) => ({
     items: (await tx.query(`select id, name, classification, required, expiry_alert_days "expiryAlertDays", employee_can_view "employeeCanView",
-                                   employee_can_upload "employeeCanUpload", manager_can_view "managerCanView", version from document_category order by name`)).rows,
+                                   employee_can_upload "employeeCanUpload", manager_can_view "managerCanView", version from document_category where system_key is null order by name`)).rows,
   }));
   secured(app, db, 'POST', '/v1/document-categories', { auth: 'session', permission: 'document.manage', mfa: 'required' }, async ({ req, reply, p, tx }) => {
     const b = CatIn.parse(req.body);
@@ -118,7 +118,7 @@ export function documentRoutes(app: FastifyInstance, o: AppOptions) {
     const { rows } = await tx.query(
       `select d.*, d.expires_on::text exp, c.name category, c.classification, c.employee_can_view, c.manager_can_view
          from document d join document_category c on c.id = d.category_id
-        where d.status = $1 and ($2::uuid is null or d.employee_id = $2)
+        where c.system_key is null and d.status = $1 and ($2::uuid is null or d.employee_id = $2)
           and ($3::int is null or (d.expires_on is not null and d.expires_on <= current_date + $3))
         order by d.created_at desc limit 500`, [q.status, q.employeeId ?? null, q.expiringWithinDays ?? null]);
     const out = [];

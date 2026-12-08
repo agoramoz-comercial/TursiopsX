@@ -17,6 +17,7 @@ const ROUTES = [
   { path: 'calendario', label: 'Calendário', group: 'Equipa', show: () => can('leave.approve') || can('employee.read'), load: () => import('./views/calendar.js') },
   { path: 'colaboradores', label: 'Colaboradores', group: 'Empresa', show: () => can('employee.read') === 'tenant', load: () => import('./views/people.js') },
   { path: 'convites', label: 'Convites', group: 'Empresa', show: () => can('users.manage'), load: () => import('./views/invitations.js') },
+  { path: 'recrutamento', label: 'Recrutamento', group: 'Empresa', show: () => can('candidate.read'), load: () => import('./views/recruiting.js') },
   { path: 'relatorios', label: 'Relatórios', group: 'Empresa', show: () => can('report.export'), load: () => import('./views/reports.js') },
   { path: 'onboarding', label: 'Configurar empresa', group: 'Empresa', show: () => can('tenant.configure'), load: () => import('./views/onboarding.js') },
   { path: 'conta', label: 'A minha conta', group: 'Conta', load: () => import('./views/account.js') },

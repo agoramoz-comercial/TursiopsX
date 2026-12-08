@@ -241,6 +241,68 @@ try {
   await shot(admin, '17-relatorios');
   step('exportação pronta');
 
+  // ---------- 8. Recrutamento: vaga → LinkedIn → candidatura pública (telemóvel) → scorecard → contratar ----------
+  await admin.goto(BASE + '/app/#/recrutamento'); await admin.reload();
+  await admin.getByLabel('Endereço público de carreiras').fill('sintetica');
+  await admin.getByRole('button', { name: 'Activar página de carreiras' }).click();
+  await toastSays(admin, /Página de carreiras configurada/);
+  await admin.getByRole('button', { name: 'Nova vaga' }).click();
+  await admin.getByLabel('Título').fill('Assistente Administrativo (sintético)');
+  await admin.getByLabel('Local').fill('Maputo');
+  await admin.getByLabel('Descrição').fill('Apoio administrativo e atendimento a clientes no escritório (vaga de demonstração).');
+  const crit = admin.getByLabel('Critério');
+  for (const [i, c] of ['Excel', 'Atendimento', 'Pontualidade'].entries()) await crit.nth(i).fill(c);
+  await admin.getByRole('button', { name: '+ Pergunta' }).click();
+  await admin.getByLabel('Pergunta de triagem').fill('Quando pode começar?');
+  await shot(admin, '18-nova-vaga');
+  await admin.getByRole('button', { name: 'Guardar rascunho' }).click();
+  await toastSays(admin, /Vaga guardada/);
+  await admin.getByRole('button', { name: 'Abrir vaga' }).click();
+  await toastSays(admin, /Vaga aberta/);
+  await admin.getByRole('link', { name: 'Publicar no LinkedIn' }).waitFor();
+  const linkedinHref = await admin.getByRole('link', { name: 'Publicar no LinkedIn' }).getAttribute('href');
+  if (!linkedinHref?.startsWith('https://www.linkedin.com/sharing/share-offsite/')) problems.push('link de partilha LinkedIn inválido: ' + linkedinHref);
+  await shot(admin, '19-vaga-partilhar');
+  const jobUrl = decodeURIComponent(linkedinHref!.split('url=')[1]!);
+  step('vaga aberta e link do LinkedIn pronto');
+
+  const cand = await newPage(browser, 'candidato', true);
+  await cand.goto(jobUrl);
+  await cand.getByRole('heading', { name: 'Assistente Administrativo (sintético)' }).waitFor();
+  await cand.getByLabel('Nome completo').fill('Candidata Sintética');
+  await cand.getByLabel('Email').fill('candidata@sintetico.test');
+  await cand.getByLabel('Quando pode começar?').fill('Imediatamente');
+  await cand.getByLabel(/CV \(PDF/).setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n') });
+  await cand.getByRole('checkbox').check();
+  await shot(cand, '20-candidatura-telemovel');
+  await cand.waitForTimeout(3200);  // tempo mínimo de preenchimento (anti-robô)
+  await cand.getByRole('button', { name: 'Enviar candidatura' }).click();
+  await cand.getByRole('heading', { name: 'Obrigado!' }).waitFor();
+  await shot(cand, '21-candidatura-enviada-telemovel');
+  step('candidatura pública enviada com origem LinkedIn');
+
+  await admin.reload();
+  await admin.locator('.ruled li', { hasText: 'Candidata Sintética' }).getByText(/LinkedIn/).waitFor();
+  await admin.getByRole('link', { name: /Candidata Sintética/ }).click();
+  const fs = admin.locator('fieldset.field');
+  for (let i = 0; i < 3; i++) {
+    await fs.nth(i).locator('label.pill', { hasText: String(3 + (i % 2)) }).click();
+    await fs.nth(i).locator('textarea').fill(['Fez o exercício de Excel em 10 minutos.', 'Resolveu bem a simulação com cliente.', 'Chegou à hora marcada da entrevista.'][i]!);
+  }
+  await admin.getByRole('button', { name: 'Submeter avaliação' }).click();
+  await toastSays(admin, /Avaliação guardada/);
+  for (const to of ['Triagem', 'Entrevista', 'Proposta']) {
+    await admin.getByLabel('Mudar para').selectOption({ label: to });
+    await admin.getByRole('button', { name: 'Mudar fase' }).click();
+    await toastSays(admin, /Fase actualizada/);
+    await admin.reload();
+  }
+  await admin.getByLabel('N.º de colaborador').fill('S-900');
+  await shot(admin, '22-candidatura-contratar');
+  await admin.getByRole('button', { name: 'Criar ficha e contratar' }).click();
+  await toastSays(admin, /Ficha criada/);
+  step('scorecard com evidência, fases e contratação');
+
   // ---------- 7. Segurança básica da página ----------
   const res = await admin.request.get(BASE + '/app/');
   const csp = res.headers()['content-security-policy'] ?? '';

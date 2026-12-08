@@ -32,6 +32,11 @@ describe('interface web (ficheiros estáticos)', () => {
       expect((await app.inject({ method: 'GET', url: u })).body).not.toContain('tursiopsx-essential');
     expect((await app.inject({ method: 'GET', url: '/app/js/nao-existe.js' })).statusCode).toBe(404);
   });
+  it('página pública de carreiras serve HTML sem sessão e com a mesma CSP', async () => {
+    const r = await app.inject({ method: 'GET', url: '/carreiras/empresa/vaga?src=linkedin' });
+    expect(r.statusCode).toBe(200); expect(r.body).toContain('/app/js/careers.js'); expect(r.body).not.toMatch(/style="/);
+    expect(String(r.headers['content-security-policy'])).toContain("script-src 'self'");
+  });
   it('link de convite serve a página sem o token chegar ao servidor', async () => {
     const r = await app.inject({ method: 'GET', url: '/aceitar-convite' });
     expect(r.statusCode).toBe(200); expect(r.headers['cache-control']).toBe('no-store');

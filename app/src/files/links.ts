@@ -5,8 +5,9 @@ export interface LinkClaims { d: string; t: string; u: string; e: number; disp: 
 
 export class LinkSigner {
   private key: Buffer;
-  constructor(masterB64: string, public ttlMs = 5 * 60_000) {
-    this.key = Buffer.from(hkdfSync('sha256', Buffer.from(masterB64, 'base64'), Buffer.alloc(0), 'tursiopsx/file-links/v1', 32));
+  /** purpose separa chaves por uso: um token de um tipo nunca é válido noutro. */
+  constructor(masterB64: string, public ttlMs = 5 * 60_000, purpose = 'file-links/v1') {
+    this.key = Buffer.from(hkdfSync('sha256', Buffer.from(masterB64, 'base64'), Buffer.alloc(0), 'tursiopsx/' + purpose, 32));
   }
   sign(c: Omit<LinkClaims, 'e'>, now = Date.now()): string {
     const body = Buffer.from(JSON.stringify({ ...c, e: now + this.ttlMs })).toString('base64url');

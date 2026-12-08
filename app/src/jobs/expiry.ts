@@ -3,6 +3,7 @@ import { withoutTenant, withTenant } from '../db.js';
 import { audit } from '../audit/audit.js';
 import { notify } from '../notify/notify.js';
 import type { ObjectStore } from '../files/store.js';
+import { eraseExpiredCandidates } from '../recruiting/service.js';
 
 /** Destinatários: utilizadores com permissão (escopo organização) activos. */
 async function usersWith(tx: Tx, perm: string): Promise<string[]> {
@@ -56,6 +57,18 @@ export async function runExpiryAlerts(db: Db, today: string) {
   return out;
 }
 
+/** Retenção de candidatos (E6): apaga os que passaram o prazo e não têm processo em curso. Auditoria sem dados pessoais. */
+export async function eraseCandidatesJob(db: Db) {
+  const tenants = await withoutTenant(db, async (tx) => (await tx.query('select * from tenant_ids_with_expired_candidates() id')).rows.map((r) => r.id as string));
+  const out = { candidates: 0, documents: 0 };
+  for (const t of tenants) await withTenant(db, t, async (tx) => {
+    const r = await eraseExpiredCandidates(tx);
+    if (r.candidates) await audit(tx, { tenantId: t, actorId: null, actorType: 'system', action: 'candidate.erased_retention', resourceType: 'candidate', resourceId: null, diff: r });
+    out.candidates += r.candidates; out.documents += r.documents;
+  });
+  return out;
+}
+
 /** Remove ficheiros sem registo (falha a meio de uma transacção) e restos de quarentena. */
 export async function cleanupOrphanFiles(db: Db, store: ObjectStore, now = Date.now()) {
   let removed = 0;
@@ -73,7 +86,7 @@ export function startDailyJobs(db: Db, everyMs = 60 * 60_000, store?: ObjectStor
   const tick = async () => {
     const d = new Date().toISOString().slice(0, 10);
     if (d === last) return;
-    try { await runExpiryAlerts(db, d); if (store) await cleanupOrphanFiles(db, store); last = d; } catch { /* nova tentativa na próxima hora */ }
+    try { await runExpiryAlerts(db, d); await eraseCandidatesJob(db); if (store) await cleanupOrphanFiles(db, store); last = d; } catch { /* nova tentativa na próxima hora */ }
   };
   void tick();
   const t = setInterval(tick, everyMs);

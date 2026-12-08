@@ -49,6 +49,8 @@ export function webRoutes(app: FastifyInstance) {
   app.get('/app/', pub, async (req, reply) => send(reply, index(), req.headers['if-none-match']));
   // link do email de convite: /aceitar-convite#<token> (o token fica no fragmento, nunca chega ao servidor nem aos logs)
   app.get('/aceitar-convite', pub, async (req, reply) => send(reply, index(), req.headers['if-none-match']));
+  // página pública de carreiras: /carreiras/<empresa>[/<vaga>]?src=linkedin (sem sessão)
+  app.get('/carreiras/*', pub, async (req, reply) => send(reply, assets.get('carreiras.html'), req.headers['if-none-match']));
   app.get('/app/*', pub, async (req, reply) => {
     const path = (req.params as { '*': string })['*'];
     return send(reply, assets.get(path) ?? (path.includes('.') ? undefined : index()), req.headers['if-none-match']);
