@@ -16,6 +16,10 @@ import { leaveRoutes } from './routes/leave.js';
 import { absenceRoutes } from './routes/absences.js';
 import { documentRoutes } from './routes/documents.js';
 import { contractRoutes } from './routes/contracts.js';
+import { onboardingRoutes } from './routes/onboarding.js';
+import { invitationRoutes } from './routes/invitations.js';
+import { dashboardRoutes } from './routes/dashboard.js';
+import { reportRoutes } from './routes/reports.js';
 
 export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; store: ObjectStore; scanners: Scanner[]; logger?: boolean; limits?: { loginPerIpPerMin?: number } }
 
@@ -51,7 +55,7 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
   });
 
   app.setErrorHandler((err, req, reply) => {
-    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.code, message: err.message, requestId: req.id });
+    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.code, message: err.message, ...err.details, requestId: req.id });
     if (err instanceof ZodError) return reply.code(400).send({ error: 'validation', message: 'Dados inválidos.', fields: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })), requestId: req.id });
     const fe = err as { statusCode?: number; code?: string };
     if (fe.statusCode && fe.statusCode < 500) return reply.code(fe.statusCode).send({ error: 'bad_request', message: 'Pedido inválido.', requestId: req.id });
@@ -69,5 +73,9 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
   absenceRoutes(app, o);
   documentRoutes(app, o);
   contractRoutes(app, o);
+  onboardingRoutes(app, o);
+  invitationRoutes(app, o);
+  dashboardRoutes(app, o);
+  reportRoutes(app, o);
   return app;
 }

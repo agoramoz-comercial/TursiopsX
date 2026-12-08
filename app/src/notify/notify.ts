@@ -18,4 +18,4 @@ export async function notify(tx: Tx, tenantId: string, userIds: string[], n: Not
   }
 }
 
-export const KINDS = ['leave.submitted', 'leave.decided', 'leave.cancellation', 'absence.reported', 'absence.decided', 'delegation.assigned', 'contract.expiring', 'contract.expired', 'document.expiring'] as const;
+export const KINDS = ['leave.submitted', 'leave.decided', 'leave.cancellation', 'absence.reported', 'absence.decided', 'delegation.assigned', 'contract.expiring', 'contract.expired', 'document.expiring', 'tenant.activated', 'report.ready'] as const;

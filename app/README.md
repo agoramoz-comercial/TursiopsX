@@ -46,6 +46,15 @@ Escopos de leitura: RH/Admin = organização · Gestor = equipa directa e indire
 | E3-4 Alertas de expiração | ✅ | limiares 90/60/30/7 configuráveis por organização; job diário idempotente (`expiry_alert_sent`); notifica RH e gestor; contratos vencidos passam a `EXPIRED` com auditoria; documentos usam os limiares da categoria |
 | E3-5 URLs assinadas e pré-visualização isolada | ✅ | HMAC (chave derivada por HKDF), validade 5 min, emissão auditada; o link deixa de funcionar se o utilizador for desactivado; resposta com CSP `sandbox`, `default-src 'none'`, CORP e `no-store` |
 
+## O que o E4 entrega (só API; a interface web fica para um épico próprio)
+| História | Estado | Notas |
+|---|---|---|
+| E4-1 Assistente de onboarding com retoma | ✅ | 8 passos guardados por organização (retoma em qualquer dispositivo); `If-Match` com versão do passo (409 `stale`); passos 1, 2, 4 obrigatórios, 3 e 5–8 podem usar valores sugeridos; NUIT por regra configurável e aviso de possível duplicado sem revelar a outra organização; activação exige MFA + re-autenticação < 10 min + checklist completa → snapshot imutável (trigger append-only, SHA-256) e `tenant.activated` auditado |
+| E4-1 Convites (passo 8) | ✅ | token aleatório de 256 bits, só o hash na BD (cópia cifrada até o email sair); expira em 7 dias; até 3 reenvios, cada um invalida o link anterior; revogação; aceitação pública com rate limit e resposta genérica (sem enumeração); liga o colaborador à nova conta |
+| E4-2 Dashboards por função | ✅ | organização (RH/Admin), equipa (gestor: só contagens, sem categorias de ausência) e pessoal (saldo, próximas férias, contrato publicado); blocos dependem das permissões |
+| E4-3 Relatórios + exportação assíncrona | ✅ | colaboradores, férias, ausências, contratos; `Idempotency-Key`; escopo e visibilidade congelados no pedido; colunas em whitelist (NUIT, BI, NIB, salário e justificativos nunca saem); ausências não autorizadas aparecem como "Ausência"; CSV com BOM, `;` e neutralização de fórmulas; link assinado de 5 min; ficheiro apagado após 24 h; pedido/geração/link/download auditados |
+| E4-4 Estados vazios e ajuda contextual | ✅ | `emptyState` em cada bloco do dashboard e resumo; `GET /v1/help?screen=` com textos pt-MZ, aviso fixo da política de férias e aviso de independência do Governo |
+
 ## Arquitectura
 Monólito modular (ADR-001). Node 22 + TypeScript + Fastify 5 + PostgreSQL 16 + zod. Sem ORM: SQL parametrizado.
 
@@ -103,10 +112,23 @@ TEST_ADMIN_URL=postgres://postgres:...@localhost:5432/postgres npm test
 | GET/POST/PATCH | `/v1/contracts` (`?expiringWithinDays`) · `/:id` · `/:id/history` | `contract.manage` / próprio publicado |
 | POST | `/v1/contracts/:id/activate` · `/:id/versions` · `/:id/terminate` | `contract.manage` |
 | GET/PUT | `/v1/settings/alerts` | Admin/RH |
+| GET | `/v1/onboarding` · `/v1/onboarding/snapshots` | `tenant.configure` |
+| PUT/POST | `/v1/onboarding/steps/:n` (`If-Match`) · `/:n/skip` | `tenant.configure` + MFA |
+| POST | `/v1/onboarding/activate` | `tenant.configure` + MFA + re-autenticação |
+| GET/POST | `/v1/invitations` (`Idempotency-Key`) · `/:id/resend` · `/:id/revoke` | `users.manage` + MFA |
+| POST | `/v1/invitations/accept` | público (token) |
+| GET | `/v1/dashboard` · `/v1/help?screen=` | autenticado (variante por permissões) |
+| GET | `/v1/reports/:type/summary` | `report.export` (organização ou equipa) |
+| GET/POST | `/v1/reports/exports` (`Idempotency-Key`) · `/:id` · `/:id/link` → GET `/v1/report-files/:token` | `report.export`, só quem pediu |
 
 Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie `SameSite=Strict`).
 
 ## Limitações conhecidas (próximas iterações)
+- Sem interface web: o assistente, o dashboard e os relatórios estão prontos na API.
+- Emails de convite saem pelo `logSender` (não envia) até escolher o fornecedor de email transaccional; `PUBLIC_URL` define o link.
+- Lembrete de onboarding parado há 48 h e métricas de abandono por passo: a acrescentar.
+- `report.read_sensitive` existe mas não está ligada: nenhum relatório inclui dados sensíveis.
+- Exportações limitadas a 50 000 linhas por ficheiro.
 - Armazenamento local (`STORAGE_DIR`) → migrar para object storage (S3 ou equivalente) com cifra no servidor antes de produção.
 - ClamAV é obrigatório em produção (`CLAMAV_HOST`); sem ele o servidor não arranca.
 - Ficheiros devem ser servidos a partir de um domínio isolado (sem cookies) em produção.
@@ -118,5 +140,5 @@ Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie
 - Atribuição anual não é proporcional à data de admissão nem transita saldo entre ciclos: regra a definir com os pilotos.
 - Rate limit em memória → Redis/WAF antes de multi-instância.
 - `mfa_secret` em texto na BD → migrar para `FieldCipher` (já usado nos dados sensíveis) e chave no KMS.
-- Criação de utilizador com palavra-passe inicial → substituir por convite com link único (E4-1, passo 8).
+- Criação de utilizador com palavra-passe inicial continua disponível para administradores; o caminho recomendado passa a ser o convite (E4).
 - Verificação de email no signup → requer fornecedor de email transaccional.

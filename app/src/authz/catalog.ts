@@ -23,6 +23,7 @@ export const PERMISSIONS = {
   'absence.manage': 'Registar e decidir ausências',
   'absence.read_confidential': 'Ver justificativos confidenciais',
   'document.read_restricted': 'Ver documentos altamente restritos',
+  'report.read_sensitive': 'Incluir dados sensíveis em relatórios (não atribuída por defeito)',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 

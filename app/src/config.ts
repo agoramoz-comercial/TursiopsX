@@ -8,6 +8,7 @@ const Env = z.object({
   STORAGE_DIR: z.string().default('./var/storage'),
   CLAMAV_HOST: z.string().optional(),
   CLAMAV_PORT: z.coerce.number().int().default(3310),
+  PUBLIC_URL: z.string().url().default('http://localhost:3000'),
   COOKIE_SECURE: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
 });
 export type Config = z.infer<typeof Env>;
