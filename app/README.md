@@ -64,6 +64,21 @@ Escopos de leitura: RH/Admin = organização · Gestor = equipa directa e indire
 | E5-4 Jurídico | ⏳ | pacote em `docs/legal/REVIEW-PACK.md` (perguntas e rascunhos), por enviar a um jurista moçambicano |
 | E5-5 Piloto | ✅ plano / ⏳ empresas | `GET /v1/admin/pilot-metrics` (só agregados); `docs/pilot/` (plano com gates, formação); `docs/runbooks/` (incidentes, onboarding, recuperação de conta, deploy) |
 
+## Interface web mínima (piloto)
+HTML + JS sem build e sem dependências em `web/`, servido pelo próprio Fastify em `/app/` (mesmo domínio: cookie `__Host-`, CSRF e CSP `script-src 'self'` sem inline). Lista fechada de ficheiros lida no arranque (sem path traversal). Navegação por hash; todo o conteúdo dinâmico entra como texto (sem `innerHTML`).
+| Bloco | Ecrãs |
+|---|---|
+| Entrada | entrar, código MFA, criar conta de empresa, aceitar convite (`/aceitar-convite#token`, token nunca chega ao servidor nem fica no URL) |
+| Colaborador | início (saldo, próximas férias, contrato), pedir férias com simulação de dias úteis, corrigir/cancelar, os meus documentos e contratos (link assinado de 5 min), a minha conta (MFA, notificações) |
+| Gestor | aprovações (aprovar/devolver/rejeitar com motivo, cancelamentos), calendário mensal da equipa |
+| RH/Admin | assistente de 8 passos + activação, colaboradores (lista, ficha, criar, importar CSV com relatório), convites, relatórios (resumo + exportação CSV) |
+
+Acções sensíveis pedem a palavra-passe num diálogo (`reauth_required`) e repetem o pedido. Teste de fumo num browser real:
+```bash
+TEST_ADMIN_URL=postgres://postgres@localhost:5433/postgres npx tsx scripts/e2e/ui-smoke.ts /tmp/capturas
+```
+Percorre registo → MFA → 8 passos → activação → convites → pedido de férias (telemóvel 390 px) → aprovação → exportação, e falha com erros de JS, violações de CSP ou respostas 5xx. `test/web.test.ts` cobre CSP, ETag, traversal e 404.
+
 ## Arquitectura
 Monólito modular (ADR-001). Node 22 + TypeScript + Fastify 5 + PostgreSQL 16 + zod. Sem ORM: SQL parametrizado.
 
@@ -133,7 +148,8 @@ TEST_ADMIN_URL=postgres://postgres:...@localhost:5432/postgres npm test
 Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie `SameSite=Strict`).
 
 ## Limitações conhecidas (próximas iterações)
-- Sem interface web: o assistente, o dashboard e os relatórios estão prontos na API.
+- Interface web mínima: sem carregamento de documentos/contratos pelo RH, ausências, delegações, auditoria nem ajustes de saldo (continuam disponíveis na API). Sem QR code para o MFA (chave introduzida manualmente).
+- Fonte Inter Tight vem do Google Fonts (CSP permite `fonts.googleapis.com`/`fonts.gstatic.com`); auto-alojar antes de produção.
 - Emails de convite saem pelo `logSender` (não envia) até escolher o fornecedor de email transaccional; `PUBLIC_URL` define o link.
 - Lembrete de onboarding parado há 48 h e métricas de abandono por passo: a acrescentar.
 - `report.read_sensitive` existe mas não está ligada: nenhum relatório inclui dados sensíveis.

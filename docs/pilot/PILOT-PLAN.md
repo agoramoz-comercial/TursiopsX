@@ -9,7 +9,7 @@
 | Restauro testado no ambiente real | registo em `docs/runbooks/BACKUP-RESTORE.md` | testado só em dev |
 | Revisão jurídica assinada | `docs/legal/REVIEW-PACK.md`, com as respostas | pendente: falta enviar |
 | Produção com KMS, armazenamento de objectos, ClamAV e email transaccional | `docs/runbooks/DEPLOY.md` | pendente |
-| Interface web mínima para colaboradores e gestores | épico próprio | pendente: hoje só existe API |
+| Interface web mínima (entrada, colaborador, gestor, RH/Admin) | `app/web/`, `app/scripts/e2e/ui-smoke.ts` | feita e testada em browser; falta teste com utilizadores reais |
 
 ## Selecção (3 a 5 empresas)
 O perfil de cliente ideal está em `00-STRATEGY.md`:
