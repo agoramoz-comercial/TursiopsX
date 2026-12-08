@@ -2,6 +2,7 @@ import type { Db, Tx } from '../db.js';
 import { withoutTenant, withTenant } from '../db.js';
 import { audit } from '../audit/audit.js';
 import { notify } from '../notify/notify.js';
+import type { ObjectStore } from '../files/store.js';
 
 /** Destinatários: utilizadores com permissão (escopo organização) activos. */
 async function usersWith(tx: Tx, perm: string): Promise<string[]> {
@@ -55,12 +56,24 @@ export async function runExpiryAlerts(db: Db, today: string) {
   return out;
 }
 
-export function startDailyJobs(db: Db, everyMs = 60 * 60_000) {
+/** Remove ficheiros sem registo (falha a meio de uma transacção) e restos de quarentena. */
+export async function cleanupOrphanFiles(db: Db, store: ObjectStore, now = Date.now()) {
+  let removed = 0;
+  for (const f of await store.list('quarantine')) if (now - f.modifiedAt.getTime() > 60 * 60_000) { await store.remove('quarantine', f.key); removed++; }
+  for (const f of await store.list('private')) {
+    if (now - f.modifiedAt.getTime() < 24 * 60 * 60_000) continue;
+    const used = await withoutTenant(db, async (tx) => (await tx.query('select storage_key_in_use($1) u', [f.key])).rows[0].u);
+    if (!used) { await store.remove('private', f.key); removed++; }
+  }
+  return { removed };
+}
+
+export function startDailyJobs(db: Db, everyMs = 60 * 60_000, store?: ObjectStore) {
   let last = '';
   const tick = async () => {
     const d = new Date().toISOString().slice(0, 10);
     if (d === last) return;
-    try { await runExpiryAlerts(db, d); last = d; } catch { /* nova tentativa na próxima hora */ }
+    try { await runExpiryAlerts(db, d); if (store) await cleanupOrphanFiles(db, store); last = d; } catch { /* nova tentativa na próxima hora */ }
   };
   void tick();
   const t = setInterval(tick, everyMs);

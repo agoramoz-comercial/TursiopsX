@@ -6,8 +6,8 @@ pg.types.setTypeParser(1082, (v: string) => v);
 export type Db = pg.Pool;
 export type Tx = pg.PoolClient;
 
-export function createPool(url: string): Db {
-  return new pg.Pool({ connectionString: url, max: 10, statement_timeout: 10_000, idle_in_transaction_session_timeout: 15_000 });
+export function createPool(url: string, max = 10): Db {
+  return new pg.Pool({ connectionString: url, max, statement_timeout: 10_000, idle_in_transaction_session_timeout: 15_000 });
 }
 
 /** Executa fn numa transacção com app.tenant_id definido; RLS isola tudo o resto. */

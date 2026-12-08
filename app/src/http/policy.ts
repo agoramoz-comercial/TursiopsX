@@ -20,10 +20,17 @@ declare module 'fastify' {
 export interface Ctx { req: FastifyRequest; reply: FastifyReply; p: Principal; tx: Tx }
 type Handler = (c: Ctx) => Promise<unknown>;
 
+/** Inventário de rotas por app (usado pelos testes de segurança para percorrer todas as rotas). */
+export interface RouteInfo { method: string; url: string; policy: RoutePolicy }
+const INVENTORY = new WeakMap<FastifyInstance, RouteInfo[]>();
+export const routeInventory = (app: FastifyInstance) => INVENTORY.get(app) ?? [];
+
 export function enforcePolicyRegistration(app: FastifyInstance) {
+  const list: RouteInfo[] = []; INVENTORY.set(app, list);
   app.addHook('onRoute', (r: RouteOptions) => {
     const pol = (r.config as { policy?: RoutePolicy } | undefined)?.policy;
     if (!pol && r.method !== 'HEAD') throw new Error(`Route ${String(r.method)} ${r.url} has no policy (default deny)`);
+    if (pol) for (const m of ([] as string[]).concat(r.method as string)) if (m !== 'HEAD') list.push({ method: m, url: r.url, policy: pol });
   });
 }
 

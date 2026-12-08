@@ -44,11 +44,11 @@ Prioridade MoSCoW · Estimativa relativa (pontos, Fibonacci) · Fase do roadmap.
 | E4-4 | Estados vazios, ajuda contextual | S | 3 | — |
 
 ## E5 — Hardening e piloto (Fase 5, 3–4 sem.)
-| E5-1 | Testes de segurança (ASVS L2 checklist), pentest externo | M | 13 | todos |
-| E5-2 | Testes de carga (100 colaboradores × 50 tenants) | S | 5 | — |
-| E5-3 | Restauro de backup testado | M | 3 | — |
-| E5-4 | Revisão jurídica (termos, privacidade, modelos) | M | — | — |
-| E5-5 | Piloto 3–5 empresas, formação, runbooks | M | 8 | todos |
+| E5-1 | Testes de segurança (ASVS L2 checklist), pentest externo | M | 13 | todos | ✅ código + suite; ⏳ pentest externo |
+| E5-2 | Testes de carga (100 colaboradores × 50 tenants) | S | 5 | — | ✅ medido (12-LOAD-TEST) |
+| E5-3 | Restauro de backup testado | M | 3 | — | ✅ testado em dev; ⏳ ambiente real |
+| E5-4 | Revisão jurídica (termos, privacidade, modelos) | M | — | — | ⏳ pacote pronto, por enviar a jurista |
+| E5-5 | Piloto 3–5 empresas, formação, runbooks | M | 8 | todos | ✅ plano/runbooks/métricas; ⏳ empresas piloto |
 
 **Won't (Essential):** Payroll, IRPS/INSS, ATS, IA, API pública, BI, biometria.
 **Total indicativo:** 16–22 semanas com a equipa mínima do prompt.

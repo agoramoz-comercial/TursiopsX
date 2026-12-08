@@ -8,6 +8,7 @@ const Env = z.object({
   STORAGE_DIR: z.string().default('./var/storage'),
   CLAMAV_HOST: z.string().optional(),
   CLAMAV_PORT: z.coerce.number().int().default(3310),
+  DB_POOL_MAX: z.coerce.number().int().min(2).max(200).default(20),
   PUBLIC_URL: z.string().url().default('http://localhost:3000'),
   COOKIE_SECURE: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
 });
@@ -22,6 +23,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
 export const SECURITY = {
   sessionIdleMs: 30 * 60_000,
+  adminIdleMs: 15 * 60_000,
   sessionAbsoluteMs: 12 * 60 * 60_000,
   reauthWindowMs: 10 * 60_000,
   maxFailedLogins: 5,

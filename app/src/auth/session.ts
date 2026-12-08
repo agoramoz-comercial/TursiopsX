@@ -25,7 +25,7 @@ export async function resolveSession(db: Db, token: string | undefined): Promise
   if (!row || row.revoked_at) return null;
   const now = Date.now();
   if (new Date(row.expires_at).getTime() <= now) return null;
-  if (now - new Date(row.last_seen_at).getTime() > SECURITY.sessionIdleMs) return null;
+  if (now - new Date(row.last_seen_at).getTime() > (row.privileged ? SECURITY.adminIdleMs : SECURITY.sessionIdleMs)) return null;
   return { sessionId: row.session_id, tenantId: row.tenant_id, userId: row.user_id, mfaVerified: row.mfa_verified, authenticatedAt: new Date(row.authenticated_at) };
 }
 

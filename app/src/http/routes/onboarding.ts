@@ -74,4 +74,19 @@ export function onboardingRoutes(app: FastifyInstance, { db }: AppOptions) {
   secured(app, db, 'GET', '/v1/onboarding/snapshots', { auth: 'session', permission: 'tenant.configure' }, async ({ tx }) => ({
     items: (await tx.query('select id, sha256, created_by "createdBy", created_at "createdAt" from config_snapshot order by created_at desc')).rows,
   }));
+
+  /** Métricas do piloto (North Star): só agregados da própria organização, sem dados pessoais. */
+  secured(app, db, 'GET', '/v1/admin/pilot-metrics', { auth: 'session', permission: 'tenant.configure' }, async ({ tx }) => {
+    const t = (await tx.query('select created_at, activated_at, status from tenant')).rows[0];
+    const r = (await tx.query(`select
+        (select count(*)::int from employee where status not in ('TERMINATED','ARCHIVED')) employees,
+        (select count(*)::int from app_user where status = 'ACTIVE') "activeUsers",
+        (select count(*)::int from leave_request where status in ('APPROVED','COMPLETED') and created_at <= $1::timestamptz + interval '14 days') "approvedLeaveFirst14Days",
+        (select count(*)::int from leave_request where status in ('APPROVED','COMPLETED')) "approvedLeaveTotal",
+        (select count(*)::int from onboarding_step where status <> 'PENDING') "stepsCompleted"`, [t.activated_at ?? t.created_at])).rows[0];
+    const hoursToActive = t.activated_at ? Math.round((new Date(t.activated_at).getTime() - new Date(t.created_at).getTime()) / 36e5 * 10) / 10 : null;
+    return { status: t.status, hoursToActive, ...r,
+      northStar: { activeWith5Employees: t.status === 'ACTIVE' && r.employees >= 5, approvedLeaveIn14Days: r.approvedLeaveFirst14Days >= 1 },
+      note: 'Métricas de piloto para medir hipóteses; não são resultados publicáveis.' };
+  });
 }

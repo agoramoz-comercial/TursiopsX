@@ -55,6 +55,15 @@ Escopos de leitura: RH/Admin = organização · Gestor = equipa directa e indire
 | E4-3 Relatórios + exportação assíncrona | ✅ | colaboradores, férias, ausências, contratos; `Idempotency-Key`; escopo e visibilidade congelados no pedido; colunas em whitelist (NUIT, BI, NIB, salário e justificativos nunca saem); ausências não autorizadas aparecem como "Ausência"; CSV com BOM, `;` e neutralização de fórmulas; link assinado de 5 min; ficheiro apagado após 24 h; pedido/geração/link/download auditados |
 | E4-4 Estados vazios e ajuda contextual | ✅ | `emptyState` em cada bloco do dashboard e resumo; `GET /v1/help?screen=` com textos pt-MZ, aviso fixo da política de férias e aviso de independência do Governo |
 
+## O que o E5 entrega (hardening e piloto)
+| História | Estado | Notas |
+|---|---|---|
+| E5-1 Segurança | ✅ código / ⏳ pentest | `mfa_secret` cifrado com `FieldCipher` (migração preguiçosa do valor antigo); inactividade de 15 min para administradores; cabeçalhos `Permissions-Policy` e COOP; limpeza diária de ficheiros órfãos; `test/security.test.ts` (IDOR entre organizações em todas as rotas `:id`, CSRF em todas as escritas, cookies, erros sem detalhe interno, enumeração, RLS, cadeia de auditoria); checklist em `docs/essential/10-ASVS-CHECKLIST.md`; âmbito do pentest em `11-PENTEST-SCOPE.md` |
+| E5-2 Carga | ✅ | `scripts/load/seed.ts` + `run.ts`: 50 organizações × 100 colaboradores; resultados reais em `docs/essential/12-LOAD-TEST.md`; índices em `007_hardening.sql`; `DB_POOL_MAX` |
+| E5-3 Backup e restauro | ✅ dev | `scripts/ops/backup.ts backup|restore|verify` (pg_dump, ficheiros, manifesto SHA-256, cifra age opcional); `test/backup.test.ts`; runbook `docs/runbooks/BACKUP-RESTORE.md` |
+| E5-4 Jurídico | ⏳ | pacote em `docs/legal/REVIEW-PACK.md` (perguntas e rascunhos), por enviar a um jurista moçambicano |
+| E5-5 Piloto | ✅ plano / ⏳ empresas | `GET /v1/admin/pilot-metrics` (só agregados); `docs/pilot/` (plano com gates, formação); `docs/runbooks/` (incidentes, onboarding, recuperação de conta, deploy) |
+
 ## Arquitectura
 Monólito modular (ADR-001). Node 22 + TypeScript + Fastify 5 + PostgreSQL 16 + zod. Sem ORM: SQL parametrizado.
 
@@ -132,13 +141,14 @@ Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie
 - Armazenamento local (`STORAGE_DIR`) → migrar para object storage (S3 ou equivalente) com cifra no servidor antes de produção.
 - ClamAV é obrigatório em produção (`CLAMAV_HOST`); sem ele o servidor não arranca.
 - Ficheiros devem ser servidos a partir de um domínio isolado (sem cookies) em produção.
-- Se a transacção falhar depois da promoção do ficheiro, pode ficar um ficheiro órfão no armazenamento privado: job de limpeza a acrescentar.
 - O estado "a expirar" é derivado (dias até ao fim), não guardado.
 - Email: `logSender` não envia; ligar o fornecedor de email transaccional quando escolhido.
 - Estado `COMPLETED` dos pedidos e ON_LEAVE do colaborador: job diário a acrescentar (os dados já permitem calculá-lo).
 - Justificativos de ausência continuam como texto cifrado; ligá-los ao pipeline de documentos é a próxima iteração.
 - Atribuição anual não é proporcional à data de admissão nem transita saldo entre ciclos: regra a definir com os pilotos.
 - Rate limit em memória → Redis/WAF antes de multi-instância.
-- `mfa_secret` em texto na BD → migrar para `FieldCipher` (já usado nos dados sensíveis) e chave no KMS.
+- `FIELD_KEY` (cifra de campos e MFA) ainda vem de variável de ambiente → KMS antes de produção.
+- Pentest externo e revisão jurídica por fazer (gates do piloto).
+- Reposição de MFA pelo Administrador (`mfa.reset`) a desenvolver.
 - Criação de utilizador com palavra-passe inicial continua disponível para administradores; o caminho recomendado passa a ser o convite (E4).
 - Verificação de email no signup → requer fornecedor de email transaccional.
