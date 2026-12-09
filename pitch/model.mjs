@@ -30,3 +30,7 @@ console.log('Berkus', k(berkus), 'Scorecard', k(scorecard), 'VC', k(vc));
 const mid = (berkus + scorecard + vc) / 3;
 console.log('média', k(mid), 'diluição', (raise / (mid + raise) * 100).toFixed(1) + '%');
 for (const [n, f] of [['conservador', 0.55], ['base', 1], ['optimista', 1.5]]) console.log(n, 'receita 2029', k(out[2].rev * f), 'ARR', k(out[2].arr * f));
+// Unit economics (2029, cenário base)
+const arpa = 65 * base.pepm * (1 + base.modules), gm = 0.75, churn = 0.015, cac = 1500;
+const ltv = arpa * gm / churn;
+console.log('ARPA/mês', arpa.toFixed(0), 'LTV', k(ltv), 'LTV/CAC', (ltv / cac).toFixed(1), 'payback meses', (cac / (arpa * gm)).toFixed(1));
