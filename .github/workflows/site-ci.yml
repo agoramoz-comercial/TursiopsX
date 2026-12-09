@@ -2,9 +2,9 @@ name: site-ci
 # Testes da demo Professional (motor de payroll + fluxo no browser)
 on:
   push:
-    paths: ['professional.html', 'assets/js/payroll-engine.js', 'assets/js/professional.js', 'assets/css/professional.css', 'enterprise.html', 'assets/js/enterprise.js', 'assets/css/enterprise.css', 'assets/css/essential.css', 'assets/css/landing.css', 'tests/site/**', '.github/workflows/site-ci.yml']
+    paths: ['professional.html', 'assets/js/payroll-engine.js', 'assets/js/professional.js', 'assets/css/professional.css', 'enterprise.html', 'assets/js/enterprise.js', 'assets/css/enterprise.css', 'assets/css/essential.css', 'assets/css/landing.css', 'pitch/**', 'tests/site/**', '.github/workflows/site-ci.yml']
   pull_request:
-    paths: ['professional.html', 'assets/js/payroll-engine.js', 'assets/js/professional.js', 'assets/css/professional.css', 'enterprise.html', 'assets/js/enterprise.js', 'assets/css/enterprise.css', 'assets/css/essential.css', 'assets/css/landing.css', 'tests/site/**', '.github/workflows/site-ci.yml']
+    paths: ['professional.html', 'assets/js/payroll-engine.js', 'assets/js/professional.js', 'assets/css/professional.css', 'enterprise.html', 'assets/js/enterprise.js', 'assets/css/enterprise.css', 'assets/css/essential.css', 'assets/css/landing.css', 'pitch/**', 'tests/site/**', '.github/workflows/site-ci.yml']
 permissions:
   contents: read
 concurrency:
@@ -29,3 +29,5 @@ jobs:
         run: node tests/site/professional.e2e.cjs
       - name: E2E da demo Enterprise
         run: node tests/site/enterprise.e2e.cjs
+      - name: Pitch deck (2 páginas, sem cortes)
+        run: node tests/site/pitch.check.cjs
