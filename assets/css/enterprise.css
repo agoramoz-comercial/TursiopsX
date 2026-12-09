@@ -1,0 +1,25 @@
+/* Tursiops X Enterprise — protótipo (.en-*) · complementa essential.css e professional.css */
+.es-role select:disabled { opacity: .7; }
+.en-heat td { text-align: center; font-variant-numeric: tabular-nums; border-radius: 6px; }
+.en-h0 { background: rgba(47,91,255,.08); } .en-h1 { background: rgba(47,91,255,.2); } .en-h2 { background: rgba(59,232,255,.25); }
+.en-h3 { background: rgba(166,43,235,.38); } .en-h4 { background: rgba(255,79,216,.5); } .en-h5 { background: rgba(255,79,216,.75); color: #fff; font-weight: 600; }
+.en-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.en-bars li { display: grid; grid-template-columns: 80px 1fr auto; gap: 12px; align-items: center; }
+.en-track { display: flex; }
+.en-bar { height: 18px; border-radius: 99px; box-shadow: 0 0 14px currentColor; }
+.en-ins { border-left: 3px solid #a62beb; }
+.en-ins--hi { border-left-color: #ff4fd8; }
+.en-sev { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin-bottom: 6px; }
+.en-ins h2 { margin-bottom: 8px; }
+.en-ins p { margin: 4px 0; }
+.en-ask { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; }
+.en-answer { display: block; margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(59,232,255,.08); border: 1px solid rgba(59,232,255,.25); min-height: 20px; }
+.en-answer:empty { display: none; }
+.en-code { background: rgba(0,0,0,.45); border: 1px solid var(--glass-line); border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 13px; margin: 0 0 12px; white-space: pre; }
+.en-key { word-break: break-all; font-size: 14px; }
+.en-hook { margin-bottom: 14px; }
+.en-scopes { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.en-scopes > span { width: 100%; }
+.en-integ { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.en-integ .es-card { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.en-integ .es-card .btn { margin-top: auto; }
