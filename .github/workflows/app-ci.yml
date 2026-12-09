@@ -33,6 +33,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - run: npm ci
+      - name: Clientes PostgreSQL 16 (iguais ao servidor) e age, para os testes de backup
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          mkdir -p "$RUNNER_TEMP/pg16"
+          for b in pg_dump pg_restore psql; do
+            printf '#!/bin/sh\nexec docker run --rm --network host -v /tmp:/tmp -v "$RUNNER_TEMP":"$RUNNER_TEMP" postgres:16 %s "$@"\n' "$b" > "$RUNNER_TEMP/pg16/$b"
+            chmod +x "$RUNNER_TEMP/pg16/$b"
+          done
+          echo "$RUNNER_TEMP/pg16" >> "$GITHUB_PATH"
       - run: npm run typecheck
       - run: npm test
       - name: Dependency audit (SCA)
@@ -58,7 +67,9 @@ jobs:
     defaults: { run: { working-directory: . } }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
       - name: SAST (Semgrep)
         run: |
-          pip install semgrep==1.95.0
+          pip install semgrep==1.95.0 'setuptools<81'
           semgrep scan --config p/typescript --config p/nodejs --config p/sql-injection --error app/src
