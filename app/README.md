@@ -179,3 +179,18 @@ Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie
 - Reposição de MFA pelo Administrador (`mfa.reset`) a desenvolver.
 - Criação de utilizador com palavra-passe inicial continua disponível para administradores; o caminho recomendado passa a ser o convite (E4).
 - Verificação de email no signup → requer fornecedor de email transaccional.
+
+## Payroll (Professional)
+
+Migração `013_payroll.sql`, motor `src/payroll/engine.ts`, rotas `src/http/routes/payroll.ts`, testes `test/payroll.test.ts`.
+
+- Ficha salarial `PUT/GET /v1/employees/:id/pay`: o NIB é cifrado e nunca é devolvido (só os últimos 4 dígitos). A auditoria não regista nem salário nem NIB.
+- Processamento mensal `/v1/payroll-runs`: DRAFT → CALCULATED → SUBMITTED → APPROVED → PAID, com devolução (`/return`) de SUBMITTED para CALCULATED.
+  - Separação de funções: `payroll.approve` só para o admin, e quem submeteu não aprova. A regra é aplicada na API e com `check` na BD.
+  - Depois de aprovado, o processamento é imutável (triggers).
+  - As regras usadas ficam guardadas em `payroll_run.rules`, para o processamento ser reprodutível.
+- Exportações:
+  - `bank.csv`, só para aprovadores, auditado e com neutralização de fórmulas;
+  - `declarations`: folha de INSS (3% + 4%) e retenções de IRPS, com prazo no dia 10 do mês seguinte.
+- Portal do colaborador: `GET /v1/me/payslips` e `/v1/me/payslips/:id`, que mostram só recibos aprovados ou pagos.
+- Tabela de IRPS (CIRPS art. 65-A) e taxas: **a validar com contabilista antes de uso em produção.**
