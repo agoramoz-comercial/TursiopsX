@@ -935,6 +935,6 @@ html:not(.gsap-on) .timeline { --prog: 1; } html:not(.gsap-on) .timeline li::bef
 .dx-nav[hidden] { display: none; }
 
 /* v8 — link para protótipo Essential */
-.plan__demo { display: block; margin-top: 12px; text-align: center; font-size: 14px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; }
+.plan__demo { display: block; margin-top: 12px; text-align: center; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .plan__demo:hover { color: var(--ink); }
 .plan__demo small { opacity: .8; }
