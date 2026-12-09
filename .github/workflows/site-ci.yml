@@ -1,0 +1,29 @@
+name: site-ci
+# Testes da demo Professional (motor de payroll + fluxo no browser)
+on:
+  push:
+    paths: ['professional.html', 'assets/js/payroll-engine.js', 'assets/js/professional.js', 'assets/css/professional.css', 'assets/css/essential.css', 'assets/css/landing.css', 'tests/site/**', '.github/workflows/site-ci.yml']
+  pull_request:
+    paths: ['professional.html', 'assets/js/payroll-engine.js', 'assets/js/professional.js', 'assets/css/professional.css', 'assets/css/essential.css', 'assets/css/landing.css', 'tests/site/**', '.github/workflows/site-ci.yml']
+permissions:
+  contents: read
+concurrency:
+  group: site-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  professional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Motor de payroll (INSS/IRPS)
+        run: node --test tests/site/payroll-engine.test.cjs
+      - name: Instalar Playwright (só para os testes; o site continua sem dependências)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: E2E da demo Professional
+        run: node tests/site/professional.e2e.cjs
