@@ -15,3 +15,4 @@
 - Current site = HR OS landing (`index.html`, `assets/css/landing.css`, `assets/js/landing.js`). Old waitlist kept in `archive/`.
   Internal strategy: `docs/STRATEGY-HR-OS.md`. Demo-request payload: `docs/WAITLIST-OPERATIONS.md` §7.
 - Essential package spec: `docs/essential/` (PRD onboarding, states, RBAC, data model, security, privacy). Clickable prototype with synthetic data: `essential.html` + `assets/js/essential.js` + `assets/css/essential.css`.
+- Professional demo (synthetic): `professional.html` + `assets/js/professional.js` + `assets/js/payroll-engine.js` (pure INSS/IRPS engine, CIRPS art. 65-A table, to validate with an accountant) + `assets/css/professional.css`.

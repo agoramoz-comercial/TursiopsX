@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-MZ" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Protótipo Tursiops X Professional — dados sintéticos</title>
+  <meta name="description" content="Protótipo clicável do Tursiops X Professional com dados sintéticos: payroll, INSS, IRPS, dashboards, aprovações e portal do colaborador.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#05040a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/essential.css">
+  <link rel="stylesheet" href="assets/css/professional.css">
+  <script src="assets/js/boot.js"></script>
+  <script src="assets/js/payroll-engine.js" defer></script>
+  <script src="assets/js/professional.js" defer></script>
+</head>
+<body class="es-page">
+<a class="skip" href="#es-main">Saltar para o conteúdo</a>
+<div class="es-banner" role="note"><strong>Protótipo — dados sintéticos.</strong> Nenhuma pessoa ou empresa real. Os cálculos de INSS e IRPS são indicativos e têm de ser validados por um contabilista. Nada é enviado para servidores. <button type="button" class="es-link" data-act="reset">Repor demo</button></div>
+<header class="es-top">
+  <a class="logo" href="index.html" aria-label="Tursiops X — voltar ao site">Tursiops<span>X</span></a>
+  <span class="es-top__tag">Professional · protótipo</span>
+  <label class="es-role">Ver como
+    <select id="es-role">
+      <option value="admin">Director (aprova)</option>
+      <option value="rh">RH / Payroll</option>
+      <option value="gestor">Gestor</option>
+      <option value="colab">Colaborador</option>
+    </select>
+  </label>
+  <button type="button" class="es-burger" id="es-burger" aria-expanded="false" aria-controls="es-nav">Menu</button>
+</header>
+<p class="es-rolenote">No produto real, a autorização e os cálculos são validados no servidor; aqui o selector apenas simula a experiência de cada função.</p>
+<div class="es-shell">
+  <nav class="es-nav" id="es-nav" aria-label="Módulos"></nav>
+  <main class="es-main" id="es-main" tabindex="-1">
+    <noscript><p>Este protótipo precisa de JavaScript.</p></noscript>
+  </main>
+</div>
+<div class="es-toast" id="es-toast" role="status" aria-live="polite"></div>
+</body>
+</html>

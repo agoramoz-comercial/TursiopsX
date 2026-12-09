@@ -1,0 +1,141 @@
+/* Tursiops X Professional — protótipo (.pr-*) · complementa essential.css */
+.pr-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #a62beb; color: #fff; font-size: 12px; margin-left: auto; }
+.pr-tile small { color: var(--mute); }
+.pr-tile b { font-size: 24px; }
+.pr-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+@media (max-width: 980px) { .pr-grid { grid-template-columns: 1fr; } }
+.pr-chart { width: 100%; height: auto; display: block; }
+.pr-t { fill: #fff; font-size: 13px; font-weight: 600; }
+.pr-l { fill: rgba(255,255,255,.6); font-size: 12px; }
+.pr-donut { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.pr-donut svg { width: 190px; height: 190px; flex: none; }
+.pr-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+.pr-legend li { display: flex; align-items: center; gap: 8px; }
+.pr-legend b { margin-left: auto; padding-left: 12px; font-weight: 600; }
+.pr-legend--row { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); margin-top: 14px; column-gap: 28px; }
+.pr-sw { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 10px currentColor; }
+.pr-sw--0 { background: #3be8ff; color: #3be8ff; } .pr-sw--1 { background: #a62beb; color: #a62beb; } .pr-sw--2 { background: #ff4fd8; color: #ff4fd8; }
+.pr-sw--3 { background: #39ff88; color: #39ff88; } .pr-sw--4 { background: #ffc845; color: #ffc845; } .pr-sw--5 { background: #2f5bff; color: #2f5bff; }
+.pr-stack { display: flex; height: 26px; border-radius: 99px; overflow: hidden; gap: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.pr-seg { display: block; border-radius: 0; box-shadow: none; opacity: .85; }
+.pr-inline { flex-direction: row; align-items: center; gap: 8px; }
+.pr-table { font-size: 13px; }
+.pr-table td, .pr-table th { white-space: nowrap; }
+.pr-table tfoot th { color: var(--ink); font-weight: 600; border-top: 1px solid var(--glass-line); padding: 10px; }
+.pr-num { width: 76px; background: rgba(255,255,255,.06); color: var(--ink); border: 1px solid var(--glass-line); border-radius: 8px; padding: 5px 7px; font: inherit; }
+.pr-net { color: #7ee2a8; font-weight: 600; }
+.pr-r { text-align: right; }
+.pr-hl { border-color: rgba(166,43,235,.6); }
+.pr-slip { max-width: 760px; }
+.pr-slip__h { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+.pr-sum td { font-weight: 600; border-top: 1px solid var(--glass-line); }
+.pr-sim { align-items: end; }
+.pr-simout { font-size: 15px; padding: 10px 0; }
+.es-badge--calculated, .es-badge--submitted, .es-badge--returned { background: rgba(245,165,36,.18); color: #f7c46c; }
+.es-badge--paid { background: rgba(59,232,255,.16); color: #8ff0ff; }
+@media print {
+  .es-banner, .es-top, .es-rolenote, .es-nav, .es-quick { display: none !important; }
+  .es-shell { display: block; } body, .es-page { background: #fff; color: #000; }
+  .pr-slip { border: 1px solid #999; box-shadow: none; background: #fff; color: #000; }
+  .pr-slip *, .es-head h1 { color: #000 !important; }
+}
+.pr-w1 { flex: 1 1 0; }
+.pr-w2 { flex: 2 1 0; }
+.pr-w3 { flex: 3 1 0; }
+.pr-w4 { flex: 4 1 0; }
+.pr-w5 { flex: 5 1 0; }
+.pr-w6 { flex: 6 1 0; }
+.pr-w7 { flex: 7 1 0; }
+.pr-w8 { flex: 8 1 0; }
+.pr-w9 { flex: 9 1 0; }
+.pr-w10 { flex: 10 1 0; }
+.pr-w11 { flex: 11 1 0; }
+.pr-w12 { flex: 12 1 0; }
+.pr-w13 { flex: 13 1 0; }
+.pr-w14 { flex: 14 1 0; }
+.pr-w15 { flex: 15 1 0; }
+.pr-w16 { flex: 16 1 0; }
+.pr-w17 { flex: 17 1 0; }
+.pr-w18 { flex: 18 1 0; }
+.pr-w19 { flex: 19 1 0; }
+.pr-w20 { flex: 20 1 0; }
+.pr-w21 { flex: 21 1 0; }
+.pr-w22 { flex: 22 1 0; }
+.pr-w23 { flex: 23 1 0; }
+.pr-w24 { flex: 24 1 0; }
+.pr-w25 { flex: 25 1 0; }
+.pr-w26 { flex: 26 1 0; }
+.pr-w27 { flex: 27 1 0; }
+.pr-w28 { flex: 28 1 0; }
+.pr-w29 { flex: 29 1 0; }
+.pr-w30 { flex: 30 1 0; }
+.pr-w31 { flex: 31 1 0; }
+.pr-w32 { flex: 32 1 0; }
+.pr-w33 { flex: 33 1 0; }
+.pr-w34 { flex: 34 1 0; }
+.pr-w35 { flex: 35 1 0; }
+.pr-w36 { flex: 36 1 0; }
+.pr-w37 { flex: 37 1 0; }
+.pr-w38 { flex: 38 1 0; }
+.pr-w39 { flex: 39 1 0; }
+.pr-w40 { flex: 40 1 0; }
+.pr-w41 { flex: 41 1 0; }
+.pr-w42 { flex: 42 1 0; }
+.pr-w43 { flex: 43 1 0; }
+.pr-w44 { flex: 44 1 0; }
+.pr-w45 { flex: 45 1 0; }
+.pr-w46 { flex: 46 1 0; }
+.pr-w47 { flex: 47 1 0; }
+.pr-w48 { flex: 48 1 0; }
+.pr-w49 { flex: 49 1 0; }
+.pr-w50 { flex: 50 1 0; }
+.pr-w51 { flex: 51 1 0; }
+.pr-w52 { flex: 52 1 0; }
+.pr-w53 { flex: 53 1 0; }
+.pr-w54 { flex: 54 1 0; }
+.pr-w55 { flex: 55 1 0; }
+.pr-w56 { flex: 56 1 0; }
+.pr-w57 { flex: 57 1 0; }
+.pr-w58 { flex: 58 1 0; }
+.pr-w59 { flex: 59 1 0; }
+.pr-w60 { flex: 60 1 0; }
+.pr-w61 { flex: 61 1 0; }
+.pr-w62 { flex: 62 1 0; }
+.pr-w63 { flex: 63 1 0; }
+.pr-w64 { flex: 64 1 0; }
+.pr-w65 { flex: 65 1 0; }
+.pr-w66 { flex: 66 1 0; }
+.pr-w67 { flex: 67 1 0; }
+.pr-w68 { flex: 68 1 0; }
+.pr-w69 { flex: 69 1 0; }
+.pr-w70 { flex: 70 1 0; }
+.pr-w71 { flex: 71 1 0; }
+.pr-w72 { flex: 72 1 0; }
+.pr-w73 { flex: 73 1 0; }
+.pr-w74 { flex: 74 1 0; }
+.pr-w75 { flex: 75 1 0; }
+.pr-w76 { flex: 76 1 0; }
+.pr-w77 { flex: 77 1 0; }
+.pr-w78 { flex: 78 1 0; }
+.pr-w79 { flex: 79 1 0; }
+.pr-w80 { flex: 80 1 0; }
+.pr-w81 { flex: 81 1 0; }
+.pr-w82 { flex: 82 1 0; }
+.pr-w83 { flex: 83 1 0; }
+.pr-w84 { flex: 84 1 0; }
+.pr-w85 { flex: 85 1 0; }
+.pr-w86 { flex: 86 1 0; }
+.pr-w87 { flex: 87 1 0; }
+.pr-w88 { flex: 88 1 0; }
+.pr-w89 { flex: 89 1 0; }
+.pr-w90 { flex: 90 1 0; }
+.pr-w91 { flex: 91 1 0; }
+.pr-w92 { flex: 92 1 0; }
+.pr-w93 { flex: 93 1 0; }
+.pr-w94 { flex: 94 1 0; }
+.pr-w95 { flex: 95 1 0; }
+.pr-w96 { flex: 96 1 0; }
+.pr-w97 { flex: 97 1 0; }
+.pr-w98 { flex: 98 1 0; }
+.pr-w99 { flex: 99 1 0; }
+.pr-w100 { flex: 100 1 0; }
