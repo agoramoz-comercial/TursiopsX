@@ -89,7 +89,7 @@ export function reviewRoutes(app: FastifyInstance, o: AppOptions) {
       submitted: ratings.map((x) => x.voice),
       voices: ratings.filter((x) => canSee(x.voice)).map((x) => ({ voice: x.voice, label: VOICE_LABEL[x.voice as keyof typeof VOICE_LABEL], author: x.author, ratings: x.ratings, at: x.submitted_at })),
       gaps: (role.hr && r.status === 'CALIBRATION') ? gaps(r.criteria, ratings.find((x) => x.voice === 'supervisor').ratings, ratings.find((x) => x.voice === 'independent').ratings) : [],
-      final: published || role.hr ? r.final : null, overall: (published || role.hr) && r.final ? overall(r.final) : null,
+      final: published || role.hr ? r.final : null, overall: (published || role.hr) && r.final ? overall(r.final, r.criteria) : null,
       calibrationNote: published || role.hr ? r.calibration_note : null, contestDeadline: r.deadline, acceptedAt: r.accepted_at,
       contest: contest && (role.self || role.hr || role.contestReviewer) ? {
         reason: contest.reason, openedAt: contest.opened_at, reviewer: contest.contest_reviewer_employee_id ? { id: contest.contest_reviewer_employee_id, fullName: nm(contest.contest_reviewer_employee_id) } : null,
@@ -137,7 +137,7 @@ export function reviewRoutes(app: FastifyInstance, o: AppOptions) {
       `select r.id, r.status, r.final, e.full_name emp, s.full_name sup, v.full_name rev, array(select voice from review_rating x where x.review_id = r.id) voices
          from review r join employee e on e.id = r.employee_id join employee s on s.id = r.supervisor_employee_id join employee v on v.id = r.reviewer_employee_id
         where r.cycle_id = $1 order by e.full_name`, [c.id])).rows;
-    return { ...cycleView(c), reviews: reviews.map((r) => ({ id: r.id, status: r.status, employee: r.emp, supervisor: r.sup, reviewer: r.rev, submitted: r.voices, overall: r.final ? overall(r.final) : null })) };
+    return { ...cycleView(c), reviews: reviews.map((r) => ({ id: r.id, status: r.status, employee: r.emp, supervisor: r.sup, reviewer: r.rev, submitted: r.voices, overall: r.final ? overall(r.final, c.criteria) : null })) };
   });
 
   secured(app, db, 'POST', '/v1/review-cycles/:id/reviews', { auth: 'session', permission: 'review.manage', mfa: 'required' }, async ({ req, reply, p, tx }) => {

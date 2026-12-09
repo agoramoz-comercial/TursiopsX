@@ -60,7 +60,9 @@ Detalhe em `13-RECRUITING-DEVELOPMENT.md`.
 | E6-D | Procedimentos versionados; passagem de testemunho que bloqueia `TERMINATED` | M | ✅ |
 | E6-C | Avaliação justa: critérios fixos, evidência obrigatória, três vozes, calibração, contestação com revisor ≠ supervisor, sinais de viés | L | ✅ |
 | E6-J | Revisão jurídica dos novos tratamentos (perguntas 10–14) | — | ⏳ |
-| E7 | Perfil do LinkedIn em PDF anexado à candidatura; nome do supervisor no sinal de retaliação; pesos por critério | — | backlog |
+| E7-1 | PDF do perfil LinkedIn anexado à candidatura, lido e confirmado pelo RH | M | ✅ |
+| E7-2 | Nome do supervisor no sinal de retaliação | S | ✅ |
+| E7-3 | Pesos por critério na avaliação (1–5, fixos ao abrir o ciclo, média ponderada) | S | ✅ |
 
 **Nota:** a E6 traz para dentro do produto o ATS e o "desempenho avançado", que antes estavam excluídos do Essential. A decisão foi do fundador em 2026-12. A versão é deliberadamente leve: sem IA a decidir sobre pessoas e sem integração automática com o LinkedIn.
 

@@ -22,7 +22,7 @@ Por isso o TursiopsX **não tem integração automática com o LinkedIn** e não
 | Nível | O que existe | Estado |
 |---|---|---|
 | **N1 — Partilha + link** | Cada vaga aberta tem uma página pública em `/carreiras/<empresa>/<vaga>`. O botão "Publicar no LinkedIn" abre a partilha do LinkedIn com o link `?src=linkedin`. O mesmo link serve na vaga gratuita do LinkedIn ("candidatar no site da empresa"), no WhatsApp e no email. Cada candidatura guarda a origem, e o RH vê as candidaturas por origem. | ✅ E6 |
-| **N2 — Importação assistida** | Importação de candidatos a partir de um CSV exportado pelo cliente (`POST /v1/jobs/:id/candidate-imports`). Leitura do PDF de perfil do LinkedIn: E7. **Sem scraping**, porque viola os termos do LinkedIn. | ✅ CSV · ⏳ PDF |
+| **N2 — Importação assistida** | Importação de candidatos a partir de um CSV exportado pelo cliente (`POST /v1/jobs/:id/candidate-imports`). O candidato pode anexar o PDF "Guardar em PDF" do seu perfil LinkedIn (secção 9). **Sem scraping**, porque viola os termos do LinkedIn. | ✅ CSV · ✅ PDF (E7) |
 | **N3 — Parceria oficial** | Candidatura ao Apply Connect quando houver clientes com licença Recruiter. | Opção futura, não é funcionalidade |
 
 ## 3. Mapa de ecrãs (web `app/`)
@@ -68,13 +68,13 @@ Por isso o TursiopsX **não tem integração automática com o LinkedIn** e não
 ## 5. Avaliação justa: regras impostas pelo sistema
 | # | Regra | Onde está |
 |---|---|---|
-| C1 | Os critérios (3–8, cada um com a descrição de "cumpre") só mudam com o ciclo em `DRAFT`. Depois de aberto, ficam bloqueados (`criteria_locked`). | `routes/reviews.ts` |
+| C1 | Os critérios (3–8, cada um com a descrição de "cumpre" e um peso de 1 a 5) só mudam com o ciclo em `DRAFT`. Depois de aberto, ficam bloqueados (`criteria_locked`). | `routes/reviews.ts` |
 | C2 | Uma nota diferente de 3 exige evidência com pelo menos 10 caracteres. Uma avaliação submetida não pode ser alterada nem apagada: um trigger na base de dados recusa UPDATE e DELETE. | `reviews/service.ts`, `011_reviews.sql` |
-| C3 | Há três vozes: auto-avaliação, supervisor e revisor independente. Têm de ser **três pessoas diferentes** (CHECK na base de dados). O supervisor e o revisor só vêem as notas um do outro depois de ambos submeterem. A nota final é a média do supervisor e do revisor; **a auto-avaliação não conta**. | serviço + rotas |
+| C3 | Há três vozes: auto-avaliação, supervisor e revisor independente. Têm de ser **três pessoas diferentes** (CHECK na base de dados). O supervisor e o revisor só vêem as notas um do outro depois de ambos submeterem. A nota de cada critério é a média do supervisor e do revisor; o resultado global é a média ponderada pelos pesos do ciclo. **A auto-avaliação não conta**. | serviço + rotas |
 | C4 | Se o supervisor e o revisor divergirem 2 níveis ou mais em algum critério, a avaliação vai para **calibração** e não é publicada automaticamente. O RH decide e regista o motivo (mínimo 20 caracteres). Quem calibra não pode ser o avaliado, o supervisor nem o revisor. | `advance()` |
 | C5 | Depois de publicada, o trabalhador vê todas as notas, a evidência e quem avaliou. Pode **aceitar** ou **contestar** (motivo de pelo menos 20 caracteres) dentro do prazo definido no ciclo (5–30 dias). O RH nomeia o revisor da contestação, que **nunca é o supervisor**. Esse revisor decide se mantém ou altera a avaliação, e tem de fundamentar. Sem resposta no prazo, a avaliação fica `FINAL`. | rotas `contest*`, `expireContestWindows` |
 | C6 | Cada passo fica na auditoria em cadeia de hash. Não há notas secretas. | `audit()` |
-| C7 | O painel do RH mostra **sinais de viés**, não conclusões. Assinala um supervisor cuja média se afasta pelo menos 1 nível da do revisor independente, só a partir de 3 avaliações. Assinala também notas do supervisor que descem pelo menos 1 nível depois de a pessoa ter contestado no ciclo anterior (padrão de retaliação). **Nenhuma decisão é automática e não há IA a decidir sobre pessoas.** | `biasSignals()` |
+| C7 | O painel do RH mostra **sinais de viés**, não conclusões. Assinala um supervisor cuja média se afasta pelo menos 1 nível da do revisor independente, só a partir de 3 avaliações. Assinala também notas do supervisor que descem pelo menos 1 nível depois de a pessoa ter contestado no ciclo anterior (padrão de retaliação), com o nome do supervisor para o RH poder verificar. Os sinais usam médias simples por critério, não os pesos. **Nenhuma decisão é automática e não há IA a decidir sobre pessoas.** | `biasSignals()` |
 
 ## 6. Máquinas de estados
 Detalhe em `04-STATE-MACHINES.md`. Resumo:
@@ -98,9 +98,19 @@ Detalhe em `04-STATE-MACHINES.md`. Resumo:
   - `scripts/e2e/ui-smoke.ts`, secções 8–10
 
 ## 8. Limitações conhecidas
-- **LinkedIn:** a integração é partilha mais link (N1). A importação a partir do PDF do perfil fica para a E7.
+- **LinkedIn:** a integração é partilha mais link (N1), CSV e PDF do perfil (N2). A leitura do PDF foi validada com PDFs sintéticos que imitam o layout do LinkedIn; falta validar com exportações reais.
 - **Email:** os emails ao candidato saem pelo `logSender` e ainda não são enviados.
-- **Sinal de retaliação:** dá a contagem de casos por supervisor, mas o ecrã ainda não mostra o nome do supervisor.
-- **Escalas:** a escala é única (1–5) para toda a organização. Pesos por critério ficam para depois.
+- **Escalas:** a escala é única (1–5) para toda a organização; os pesos são por critério e por ciclo.
 - **Teste no browser:** pára depois da avaliação da supervisora. A calibração e a contestação estão cobertas pelos testes de API.
 - **Validação jurídica:** a retenção de candidatos, a avaliação e contestação e os sinais de viés precisam de validação por jurista antes do piloto.
+
+## 9. E7 · PDF do perfil LinkedIn
+1. Na página pública, o candidato pode anexar o PDF do perfil (LinkedIn → Mais → Guardar em PDF), além do CV. É opcional e só aceita PDF até 5 MB.
+2. O PDF passa pelo mesmo pipeline dos documentos (quarentena, assinatura, antivírus). Se for o mesmo ficheiro que o CV, é reutilizado.
+3. O servidor lê o texto do PDF (`src/recruiting/pdf-text.ts`, sem bibliotecas externas e com limites de tamanho, descompressão e tempo) e organiza-o (`src/recruiting/linkedin.ts`): nome, título, localização, resumo, experiência, formação, competências, línguas e URL do perfil. Reconhece secções em português e inglês.
+4. Se o formato não for reconhecido, o PDF fica só como anexo (`UNRECOGNIZED`).
+5. O RH vê o resumo marcado "por confirmar", pode corrigi-lo e confirma (`PUT /v1/applications/:id/linkedin`, `job.manage`). A confirmação fica no histórico e na auditoria.
+6. **Sem pontuação nem ordenação automática:** o resumo não entra no scorecard.
+7. A eliminação do candidato (pedido ou prazo) apaga também o PDF e o resumo.
+
+**Limitações:** validado com PDFs sintéticos; o layout real do LinkedIn pode mudar e a leitura pode falhar sem aviso, daí a confirmação obrigatória. O resumo não pré-preenche a ficha de colaborador, porque a ficha não tem campos de experiência ou formação.

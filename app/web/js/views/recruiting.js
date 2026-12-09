@@ -137,7 +137,7 @@ async function jobView(el, ctx, id) {
     el.append(h('h3.small', `${STAGE[st][0]} (${items.length})`));
     el.append(h('ul.ruled', items.map((a) => h('li',
       h('a.main', { href: `#/recrutamento/candidatura/${a.id}` }, h('strong', a.fullName),
-        h('div.small.muted', `${SOURCE[a.source] || a.source} · ${fmtDate(a.createdAt)} · ${a.hasCv ? 'com CV' : 'sem CV'} · ${a.scorecards} avaliação(ões)${a.avgScore != null ? ' · média ' + fmtNum(a.avgScore) + '/5' : ''}${a.scoredByMe ? '' : ' · por avaliar por si'}`)),
+        h('div.small.muted', `${SOURCE[a.source] || a.source} · ${fmtDate(a.createdAt)} · ${a.hasCv ? 'com CV' : 'sem CV'}${a.linkedin ? ' · perfil LinkedIn' + (a.linkedin === 'parsed' ? ' por confirmar' : '') : ''} · ${a.scorecards} avaliação(ões)${a.avgScore != null ? ' · média ' + fmtNum(a.avgScore) + '/5' : ''}${a.scoredByMe ? '' : ' · por avaliar por si'}`)),
       tag(STAGE, a.stage)))));
   }
 }
@@ -192,6 +192,7 @@ async function applicationView(el, ctx, id) {
     h('div.card', h('span.eyebrow', 'Respostas'),
       a.answers.length ? h('dl', a.answers.flatMap((q) => [h('dt.small.muted', q.label), h('dd', q.answer || '—')])) : h('p.small.muted', 'Sem perguntas de triagem.'))));
 
+  if (a.linkedin) el.append(linkedinCard(a, manage));
   if (manage && a.allowed.length) el.append(stageCard(a));
   if (manage && a.stage === 'OFFER') el.append(await hireCard(a, ctx));
   if (a.stage === 'HIRED' && a.hiredEmployeeId) el.append(h('div.notice', 'Contratado. ', h('a', { href: `#/colaboradores/${a.hiredEmployeeId}` }, 'Abrir ficha de colaborador'), '.'));
@@ -204,7 +205,7 @@ async function applicationView(el, ctx, id) {
 
   el.append(rule('Histórico'));
   el.append(h('ul.ruled', a.events.map((e) => h('li', h('div.main',
-    h('strong', e.kind === 'stage' ? `${STAGE[e.from]?.[0] ?? '—'} → ${STAGE[e.to]?.[0] ?? e.to}` : { received: 'Candidatura recebida', cv: 'CV recebido', note: 'Nota', scorecard: 'Avaliação' }[e.kind]),
+    h('strong', e.kind === 'stage' ? `${STAGE[e.from]?.[0] ?? '—'} → ${STAGE[e.to]?.[0] ?? e.to}` : { received: 'Candidatura recebida', cv: 'CV recebido', linkedin: 'Perfil LinkedIn', note: 'Nota', scorecard: 'Avaliação' }[e.kind]),
     h('div.small.muted', `${e.actor} · ${fmtDate(e.at)}${e.note ? ' · ' + e.note : ''}`))))));
   const note = h('form.form.row', input('note', { placeholder: 'Nota interna (não é enviada ao candidato)', maxlength: 1000 }), h('button.btn.btn--sm.btn--ghost', { type: 'submit' }, 'Adicionar nota'));
   note.addEventListener('submit', (ev) => { ev.preventDefault(); submitting(note, async () => { await post(`/v1/applications/${id}/notes`, { note: formData(note).note }); reload(); }); });
@@ -243,6 +244,48 @@ function scoreForm(a) {
     toast(`Avaliação guardada: ${fmtNum(r.weighted)}/5.`); reload();
   }); });
   return h('div.card', h('p.small.muted', '1 = muito abaixo · 3 = cumpre · 5 = muito acima. Avalie só o que observou.'), form);
+}
+
+// ---------------- perfil LinkedIn (E7) ----------------
+function linkedinCard(a, manage) {
+  const li = a.linkedin, p = li.profile;
+  const open = async () => { try { const r = await post(`/v1/applications/${a.id}/linkedin-link`); window.open(r.url, '_blank', 'noopener'); } catch (e) { toast(e.message, true); } };
+  const pdf = h('button.btn.btn--sm.btn--ghost', { type: 'button', onclick: open }, 'Abrir PDF do LinkedIn');
+  if (li.status !== 'PARSED') return h('div.card', h('span.eyebrow', 'Perfil LinkedIn'), h('p.small.muted', 'O PDF foi recebido mas não tem o formato do "Guardar em PDF" do LinkedIn. Fica como anexo.'), pdf);
+  const head = h('p.small.muted', li.confirmedAt ? `Confirmado por ${li.confirmedBy} a ${fmtDate(li.confirmedAt)}.` : 'Lido automaticamente do PDF enviado pelo candidato. Confirme com o PDF antes de usar: a leitura pode falhar. Não há pontuação automática.');
+  const view = h('div',
+    p.name || p.headline ? h('p', h('strong', p.name || ''), p.headline ? h('br') : null, p.headline || '', p.location ? h('span.muted', ' · ' + p.location) : null) : null,
+    p.summary ? h('p.small', p.summary) : null,
+    p.experience.length ? h('div', h('span.eyebrow', 'Experiência'), h('ul.ruled', p.experience.map((x) => h('li', h('div.main', h('strong', x.title), h('div.small.muted', [x.organization, x.period].filter(Boolean).join(' · '))))))) : null,
+    p.education.length ? h('div', h('span.eyebrow', 'Formação'), h('ul.ruled', p.education.map((x) => h('li', h('div.main', h('strong', x.school), h('div.small.muted', [x.detail, x.period].filter(Boolean).join(' · '))))))) : null,
+    p.skills.length ? h('p.small', h('strong', 'Competências: '), p.skills.join(' · ')) : null,
+    p.languages.length ? h('p.small', h('strong', 'Línguas: '), p.languages.join(' · ')) : null,
+    p.linkedinUrl ? h('p.xs.muted', p.linkedinUrl) : null);
+  const actions = h('div.row', pdf, manage ? h('button.btn.btn--sm', { type: 'button', onclick: () => edit() }, li.confirmedAt ? 'Corrigir' : 'Rever e confirmar') : null);
+  const card = h('div.card', h('span.eyebrow', 'Perfil LinkedIn (resumo)'), head, view, actions);
+  const edit = () => {
+    const lines = (arr, fmt) => arr.map(fmt).join('\n');
+    const f = h('form.form', { novalidate: true },
+      h('div.cols-2', field('Nome', input('name', { value: p.name || '' })), field('Localização', input('location', { value: p.location || '' }))),
+      field('Título', input('headline', { value: p.headline || '' })),
+      field('Resumo', h('textarea', { name: 'summary', rows: 3, maxlength: 2000 }, p.summary || '')),
+      field('Experiência', h('textarea', { name: 'experience', rows: Math.max(3, p.experience.length + 1) }, lines(p.experience, (x) => [x.title, x.organization || '', x.period || ''].join(' | '))), 'Uma por linha: função | organização | período'),
+      field('Formação', h('textarea', { name: 'education', rows: Math.max(2, p.education.length + 1) }, lines(p.education, (x) => [x.school, x.detail || '', x.period || ''].join(' | '))), 'Uma por linha: escola | curso | período'),
+      h('div.cols-2', field('Competências', h('textarea', { name: 'skills', rows: 3 }, p.skills.join('\n')), 'Uma por linha'), field('Línguas', h('textarea', { name: 'languages', rows: 3 }, p.languages.join('\n')), 'Uma por linha')),
+      h('div.row', h('button.btn.btn--signal', { type: 'submit' }, 'Confirmar resumo'), h('button.btn.btn--ghost', { type: 'button', onclick: () => { f.replaceWith(view); actions.hidden = false; } }, 'Cancelar')));
+    f.addEventListener('submit', (ev) => { ev.preventDefault(); submitting(f, async () => {
+      const d = formData(f), rows = (t) => (t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+      const cells = (t) => rows(t).map((r) => r.split('|').map((x) => x.trim()));
+      const nz = (x) => x || null;
+      const profile = { ...p, name: nz(d.name), headline: nz(d.headline), location: nz(d.location), summary: nz(d.summary), skills: rows(d.skills), languages: rows(d.languages),
+        experience: cells(d.experience).map(([t, o, pe]) => ({ title: t, organization: nz(o), period: nz(pe) })),
+        education: cells(d.education).map(([s, de, pe]) => ({ school: s, detail: nz(de), period: nz(pe) })) };
+      await put(`/v1/applications/${a.id}/linkedin`, { profile, version: a.version });
+      toast('Resumo do LinkedIn confirmado.'); window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }); });
+    view.replaceWith(f); actions.hidden = true;
+  };
+  return card;
 }
 
 async function hireCard(a, ctx) {

@@ -8,6 +8,7 @@
  * Termina com código ≠ 0 se algum passo falhar, se houver erros de JavaScript ou violações de CSP.
  */
 import { createRequire } from 'node:module';
+import { linkedinLines, makePdf } from '../../test/fixtures/pdf.js';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -273,6 +274,7 @@ try {
   await cand.getByLabel('Email').fill('candidata@sintetico.test');
   await cand.getByLabel('Quando pode começar?').fill('Imediatamente');
   await cand.getByLabel(/CV \(PDF/).setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n') });
+  await cand.getByLabel(/Perfil LinkedIn em PDF/).setInputFiles({ name: 'Profile.pdf', mimeType: 'application/pdf', buffer: makePdf(linkedinLines('pt'), { compress: true, cmap: true }) });
   await cand.getByRole('checkbox').check();
   await shot(cand, '20-candidatura-telemovel');
   await cand.waitForTimeout(3200);  // tempo mínimo de preenchimento (anti-robô)
@@ -284,6 +286,15 @@ try {
   await admin.reload();
   await admin.locator('.ruled li', { hasText: 'Candidata Sintética' }).getByText(/LinkedIn/).waitFor();
   await admin.getByRole('link', { name: /Candidata Sintética/ }).click();
+  const liCard = admin.locator('.card', { hasText: 'Perfil LinkedIn (resumo)' });
+  await liCard.getByText('Técnica Sénior de Contabilidade').waitFor();
+  await liCard.getByRole('button', { name: 'Rever e confirmar' }).click();
+  await liCard.getByLabel('Título').fill('Técnica de Contabilidade');
+  await shot(admin, '22a-perfil-linkedin-rever');
+  await liCard.getByRole('button', { name: 'Confirmar resumo' }).click();
+  await toastSays(admin, /Resumo do LinkedIn confirmado/);
+  await admin.locator('.card', { hasText: 'Perfil LinkedIn (resumo)' }).getByText(/Confirmado por/).waitFor();
+  step('perfil LinkedIn (PDF) lido e confirmado pelo RH');
   const fs = admin.locator('fieldset.field');
   for (let i = 0; i < 3; i++) {
     await fs.nth(i).locator('label.pill', { hasText: String(3 + (i % 2)) }).click();
@@ -348,9 +359,11 @@ try {
   await admin.getByLabel('Fim do período').fill('2027-06-30');
   for (const [i, [l, d]] of [['Qualidade', 'entregas sem erros que obriguem a refazer'], ['Prazos', 'cumpre os prazos acordados ou avisa antes'], ['Equipa', 'partilha informação e ajuda quando pedem']].entries()) {
     await admin.getByLabel('Critério').nth(i).fill(l); await admin.getByLabel('"Cumpre" quando…').nth(i).fill(d);
+    if (i === 0) await admin.getByLabel('Peso (1–5)').nth(i).fill('2');
   }
   await admin.getByRole('button', { name: 'Criar rascunho' }).click();
   await toastSays(admin, /Ciclo criado/);
+  await admin.getByText('Qualidade · peso 2').waitFor();
   await admin.getByLabel('Pessoa avaliada').selectOption({ label: 'Colaborador Sintético' });
   await admin.getByLabel('Revisor independente').selectOption({ label: 'Candidata Sintética' });
   await admin.getByRole('button', { name: 'Adicionar ao ciclo' }).click();

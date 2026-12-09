@@ -1,3 +1,4 @@
+import { overall } from '../src/reviews/service.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
 import type { FastifyInstance } from 'fastify';
@@ -131,10 +132,30 @@ describe('E6-C ciclo e regras', () => {
     await hr.req('POST', `/v1/review-cycles/${c2}/open`);
     await rate(sup, r2, 2);
     const s = (await hr.req('GET', `/v1/review-cycles/${c2}/signals`)).body;
-    expect(s.retaliation).toEqual([{ supervisorEmployeeId: E.sup, cases: 1 }]);
+    expect(s.retaliation).toEqual([{ supervisorEmployeeId: E.sup, supervisor: 'Supervisora', cases: 1 }]);
     // lista "As minhas avaliações" do supervisor mostra o que tem por fazer
     const mine = (await sup.req('GET', '/v1/reviews')).body.items;
     expect(mine.find((x: { id: string }) => x.id === r2).todo).toBe(false);
     expect((await ind.req('GET', '/v1/reviews')).body.items.find((x: { id: string }) => x.id === r2).todo).toBe(true);
+  });
+
+  it('E7-3: pesos por critério — validados, fixos depois de abrir, média ponderada', async () => {
+    const W = CRIT.map((c, i) => ({ ...c, weight: [3, 1, 1][i] }));
+    expect((await hr.req('POST', '/v1/review-cycles', { name: 'Pesos inválidos', periodStart: '2028-01-01', periodEnd: '2028-06-30', criteria: CRIT.map((c) => ({ ...c, weight: 6 })) })).status).toBe(400);
+    const c3 = await hr.req('POST', '/v1/review-cycles', { name: '2028 · pesos', periodStart: '2028-01-01', periodEnd: '2028-06-30', criteria: W });
+    expect(c3.status).toBe(201);
+    const v = (await hr.req('GET', `/v1/review-cycles/${c3.body.id}`)).body;
+    expect(v.criteria.map((c: { weight: number }) => c.weight)).toEqual([3, 1, 1]);
+    await hr.req('POST', `/v1/review-cycles/${c3.body.id}/reviews`, { employeeId: E.b, reviewerEmployeeId: E.ind });
+    expect((await hr.req('POST', `/v1/review-cycles/${c3.body.id}/open`)).status).toBe(200);
+    expect((await hr.req('PATCH', `/v1/review-cycles/${c3.body.id}`, { criteria: CRIT, version: v.version + 1 })).body.error).toBe('criteria_locked');
+    const rid = (await hr.req('GET', `/v1/review-cycles/${c3.body.id}`)).body.reviews[0].id;
+    await rate(sup, rid, [5, 3, 3]); await rate(ind, rid, [4, 3, 3]);
+    const r = (await hr.req('GET', `/v1/reviews/${rid}`)).body;
+    expect(r.status).toBe('PUBLISHED');
+    expect(r.overall).toBe(3.9); // (4,5×3 + 3 + 3) / 5
+    // ciclo sem pesos (critérios antigos): média simples
+    expect(overall({ a: 5, b: 3 }, [{ key: 'a' }, { key: 'b' }])).toBe(4);
+    expect(overall({ a: 5, b: 3 }, [{ key: 'a', weight: 3 }, { key: 'b', weight: 1 }])).toBe(4.5);
   });
 });

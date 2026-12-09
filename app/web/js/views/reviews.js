@@ -6,6 +6,7 @@ const ST = { IN_PROGRESS: ['Em curso', 'warn'], CALIBRATION: ['Em calibração',
   DRAFT: ['Rascunho', 'mute'], OPEN: ['Aberto', 'ok'], CLOSED: ['Fechado', 'mute'] };
 const AS = { self: 'Auto-avaliação', supervisor: 'Como supervisor', independent: 'Como revisor independente', contest: 'Rever contestação' };
 const tag = (k) => { const [l, t] = ST[k] || [k, 'mute']; return h('span.chip.chip--' + t, l); };
+const wt = (c) => (c.weight && c.weight !== 1 ? ` · peso ${c.weight}` : '');
 const SCALE = { 1: 'Muito abaixo', 2: 'Abaixo', 3: 'Cumpre', 4: 'Acima', 5: 'Muito acima' };
 
 // ---------------- As minhas avaliações ----------------
@@ -26,15 +27,15 @@ async function reviewView(el, ctx, id) {
     `Supervisor: ${r.supervisor.fullName} · Revisor independente: ${r.reviewer.fullName}`, tag(r.status), h('a.btn.btn--sm.btn--ghost', { href: '#/avaliacoes' }, 'Voltar')));
 
   el.append(rule('Critérios (fixos desde a abertura)', String(r.criteria.length).padStart(2, '0')));
-  el.append(h('ul.ruled', r.criteria.map((c) => h('li', h('div.main', h('strong', c.label), h('div.small.muted', '"Cumpre" = ' + c.description))))));
+  el.append(h('ul.ruled', r.criteria.map((c) => h('li', h('div.main', h('strong', c.label + wt(c)), h('div.small.muted', '"Cumpre" = ' + c.description))))));
 
   const pending = r.myVoice && r.status === 'IN_PROGRESS' && r.cycle.status === 'OPEN' && !r.submitted.includes(r.myVoice);
   if (pending) el.append(ratingForm(r));
   else if (r.status === 'IN_PROGRESS') el.append(h('div.notice', `Submetidas: ${r.submitted.length}/3. ${me.self ? 'Vê as notas dos avaliadores quando a avaliação for publicada.' : 'As notas do outro avaliador aparecem depois de ambos submeterem.'}`));
 
   if (r.final) {
-    el.append(rule('Resultado', fmtNum(r.overall) + ' / 5'));
-    el.append(h('ul.ruled', r.criteria.map((c) => h('li', h('div.main', h('strong', c.label)), h('span.stat.small', fmtNum(r.final[c.key]))))));
+    el.append(rule(r.criteria.some((c) => (c.weight ?? 1) !== 1) ? 'Resultado (média ponderada)' : 'Resultado', fmtNum(r.overall) + ' / 5'));
+    el.append(h('ul.ruled', r.criteria.map((c) => h('li', h('div.main', h('strong', c.label + wt(c))), h('span.stat.small', fmtNum(r.final[c.key]))))));
     if (r.calibrationNote) el.append(h('div.notice', h('strong', 'Calibração: '), r.calibrationNote));
   }
   if (r.voices.length) {
@@ -116,7 +117,7 @@ export async function renderCycles(el, ctx) {
   if (ctx.args[0] === 'novo') return cycleForm(el, ctx);
   if (ctx.args[0]) return cycleView(el, ctx, ctx.args[0]);
   const list = await get('/v1/review-cycles');
-  el.append(pageHead('Empresa', 'Ciclos de avaliação', 'Defina os critérios antes de abrir. Depois de aberto, nada muda a meio.', h('a.btn.btn--signal', { href: '#/ciclos/novo' }, 'Novo ciclo')));
+  el.append(pageHead('Empresa', 'Ciclos de avaliação', 'Defina os critérios e os pesos antes de abrir. Depois de aberto, nada muda a meio.', h('a.btn.btn--signal', { href: '#/ciclos/novo' }, 'Novo ciclo')));
   if (!list.items.length) return el.append(empty('Ainda não há ciclos.'));
   el.append(h('ul.ruled', list.items.map((c) => h('li', h('a.main', { href: `#/ciclos/${c.id}` }, h('strong', c.name), h('div.small.muted', `${fmtDate(c.periodStart)} – ${fmtDate(c.periodEnd)} · ${c.reviews} pessoa(s) · ${c.criteria.length} critérios`)), tag(c.status)))));
 }
@@ -124,7 +125,8 @@ export async function renderCycles(el, ctx) {
 function cycleForm(el, ctx) {
   el.append(pageHead('Ciclos', 'Novo ciclo', 'Cada critério precisa da descrição do que é "cumpre": é contra isso que todos avaliam.'));
   const rows = h('div.stack');
-  const add = () => rows.append(h('div.cols-2.crit', field('Critério', input('cl', { placeholder: 'ex.: Qualidade' })), field('"Cumpre" quando…', input('cd', { placeholder: 'ex.: entregas sem erros que obriguem a refazer' }))));
+  const add = () => rows.append(h('div.cols-3.crit', field('Critério', input('cl', { placeholder: 'ex.: Qualidade' })), field('"Cumpre" quando…', input('cd', { placeholder: 'ex.: entregas sem erros que obriguem a refazer' })),
+    field('Peso (1–5)', input('cw', { type: 'number', min: 1, max: 5, value: 1 }))));
   add(); add(); add();
   const f = h('form.form', { novalidate: true },
     field('Nome', input('name', { required: true, placeholder: 'ex.: 2027 · 1.º semestre' })),
@@ -134,8 +136,8 @@ function cycleForm(el, ctx) {
     h('button.btn.btn--signal', { type: 'submit' }, 'Criar rascunho'));
   f.addEventListener('submit', (ev) => { ev.preventDefault(); submitting(f, async () => {
     const d = formData(f); const used = new Set();
-    const ls = [...f.querySelectorAll('[name=cl]')], ds = [...f.querySelectorAll('[name=cd]')];
-    const criteria = ls.map((l, i) => ({ label: l.value.trim(), description: ds[i].value.trim() })).filter((c) => c.label).map((c) => {
+    const ls = [...f.querySelectorAll('[name=cl]')], ds = [...f.querySelectorAll('[name=cd]')], ws = [...f.querySelectorAll('[name=cw]')];
+    const criteria = ls.map((l, i) => ({ label: l.value.trim(), description: ds[i].value.trim(), weight: Number(ws[i].value) || 1 })).filter((c) => c.label).map((c) => {
       let k = c.label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 26) || 'c'; while (used.has(k)) k += '_'; used.add(k); return { key: k, ...c };
     });
     const r = await post('/v1/review-cycles', { name: d.name, periodStart: d.periodStart, periodEnd: d.periodEnd, contestDays: Number(d.contestDays) || 10, criteria });
@@ -151,7 +153,7 @@ async function cycleView(el, ctx, id) {
     c.status === 'DRAFT' ? h('button.btn.btn--signal.btn--sm', { type: 'button', onclick: () => act('open') }, 'Abrir ciclo') : null,
     c.status === 'OPEN' ? h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => act('close') }, 'Fechar ciclo') : null,
     h('a.btn.btn--sm.btn--ghost', { href: '#/ciclos' }, 'Voltar')));
-  el.append(h('ul.ruled', c.criteria.map((x) => h('li', h('div.main', h('strong', x.label), h('div.small.muted', '"Cumpre" = ' + x.description))))));
+  el.append(h('ul.ruled', c.criteria.map((x) => h('li', h('div.main', h('strong', x.label + wt(x)), h('div.small.muted', '"Cumpre" = ' + x.description))))));
   if (c.status !== 'CLOSED') {
     const opt = (blank) => [h('option', { value: '' }, blank), ...emps.items.map((e) => h('option', { value: e.id }, e.fullName))];
     const f = h('form.form', { novalidate: true }, h('div.cols-3',
@@ -177,6 +179,6 @@ async function cycleView(el, ctx, id) {
     const flagged = s.deviation.filter((d) => d.flag);
     el.append(h('ul.ruled',
       flagged.length ? flagged.map((d) => h('li', h('div.main', h('strong', d.supervisor), h('div.small.muted', `${d.reviews} avaliações · em média ${fmtNum(Math.abs(d.meanGap))} nível(is) ${d.flag === 'mais_severo' ? 'abaixo' : 'acima'} do revisor independente`)), h('span.chip.chip--warn', d.flag === 'mais_severo' ? 'Mais severo' : 'Mais benevolente'))) : h('li', h('div.main', 'Sem desvios sistemáticos entre supervisores e revisores independentes.')),
-      s.retaliation.map((x) => h('li', h('div.main', h('strong', 'Descida após contestação'), h('div.small.muted', `${x.cases} caso(s) em que a nota do supervisor desceu ≥ 1 nível depois de a pessoa ter contestado no ciclo anterior.`)), h('span.chip.chip--bad', 'Verificar')))));
+      s.retaliation.map((x) => h('li', h('div.main', h('strong', `Descida após contestação · ${x.supervisor}`), h('div.small.muted', `${x.cases} caso(s) em que a nota deste supervisor desceu ≥ 1 nível depois de a pessoa ter contestado no ciclo anterior. Verificar com as avaliações e a evidência antes de qualquer conclusão.`)), h('span.chip.chip--bad', 'Verificar')))));
   }
 }
