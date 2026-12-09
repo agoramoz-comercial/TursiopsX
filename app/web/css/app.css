@@ -233,3 +233,16 @@ dl dt { margin-top: 10px; } dl dd { margin: 2px 0 0; }
 /* E6-D procedimentos */
 ol.steps { padding-left: 1.4em; display: grid; gap: 10px; font-size: 1.05rem; }
 ol.steps li { padding-left: 4px; }
+
+/* payroll */
+.pay-kpis { margin: 16px 0; }
+.pay-stat { font-size: clamp(1.4rem, 3vw, 2rem); }
+.pay-table td.n, .pay-table th { white-space: nowrap; }
+.pay-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.pay-net { margin-top: 16px; }
+@media print {
+  .rail, .no-print, .row .btn, .toast { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .card { border: 1px solid var(--line); }
+}
+.pay-lines li { flex-wrap: nowrap; } .pay-lines .main { flex: 1 1 auto; } .pay-lines strong { white-space: nowrap; }

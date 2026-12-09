@@ -102,7 +102,7 @@
   }
 
   // ---------- gráficos ----------
-  var COL = ['#3be8ff', '#a62beb', '#ff4fd8', '#39ff88', '#ffc845'];
+  var COL = ['#141414', '#00c800', '#2266ec', '#ec6a3c', '#8a8a8a'];
   function lineChart(series) { // [{name, values}]
     var w = 600, h = 220, all = [].concat.apply([], series.map(function (s) { return s.values; })), max = Math.max.apply(null, all) * 1.1, min = Math.min.apply(null, all) * 0.9, n = G.periods.length;
     var x = function (i) { return 30 + i * (w - 40) / (n - 1); }, y = function (v) { return h - (v - min) / (max - min) * (h - 20); };
@@ -121,7 +121,7 @@
     var bands = [[0, 15000], [15000, 25000], [25000, 40000], [40000, 70000], [70000, 150000], [150000, 1e9]], cnt = bands.map(function () { return 0; });
     G.emps.forEach(function (e) { if (ids.indexOf(e.co) < 0) return; bands.forEach(function (b, i) { if (e.base >= b[0] && e.base < b[1]) cnt[i]++; }); });
     var max = Math.max.apply(null, cnt), lab = ['< 15k', '15–25k', '25–40k', '40–70k', '70–150k', '150k+'];
-    return '<svg class="pr-chart" viewBox="0 0 600 220" role="img" aria-label="Distribuição salarial"><defs><linearGradient id="eh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d79bff"/><stop offset="1" stop-color="#2f5bff" stop-opacity=".5"/></linearGradient></defs>' +
+    return '<svg class="pr-chart" viewBox="0 0 600 220" role="img" aria-label="Distribuição salarial"><defs><linearGradient id="eh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00ff00"/><stop offset="1" stop-color="#00c800"/></linearGradient></defs>' +
       cnt.map(function (v, i) { var bh = 160 * v / max; return '<rect x="' + (20 + i * 96) + '" y="' + (180 - bh) + '" width="72" height="' + bh + '" rx="8" fill="url(#eh)"/><text x="' + (56 + i * 96) + '" y="' + (172 - bh) + '" text-anchor="middle" class="pr-t">' + v + '</text><text x="' + (56 + i * 96) + '" y="204" text-anchor="middle" class="pr-l">' + lab[i] + '</text>'; }).join('') + '</svg>';
   }
 

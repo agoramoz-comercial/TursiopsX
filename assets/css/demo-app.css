@@ -1,0 +1,142 @@
+/* Tema "app" para as demos Essential, Professional e Enterprise.
+   Mesma linguagem do produto em app/web: papel claro, barra lateral preta, verde-sinal, cartões brancos, tipo grande.
+   Carregado por último: só redefine aparência; marcação e JS das demos ficam iguais. */
+body.es-page {
+  --bg: #f2f2f2; --ink: #141414; --mute: #555; --line: #d4d4d4; --card: #fff;
+  --white: #fff; --signal: #00ff00; --signal-deep: #0b7a0b; --alert-text: #c4160a;
+  --glass-bg: #fff; --glass-bg-2: #fff; --glass-line: #d4d4d4; --glass-hi: none; --glass-shadow: none;
+  --violet: #141414; --violet-2: #141414; --r: 5px;
+  background: var(--bg); color: var(--ink); font-size: 15px;
+}
+body.es-page :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 4px var(--signal); }
+
+/* faixa "protótipo" (mantida e visível) */
+.es-page .es-banner { background: var(--ink); color: #fff; border-bottom: 3px solid var(--signal); }
+.es-page .es-link { color: var(--signal); }
+
+/* topo e barra lateral a preto, como o rail da app */
+.es-page .es-top { background: var(--ink); color: #fff; border-bottom: 1px solid #343434; }
+.es-page .es-top__tag, .es-page .es-role { color: #a9a9a9; }
+.es-page .es-burger { color: #fff; border-color: #fff; border-radius: var(--r); background: transparent; }
+.es-page .es-rolenote { background: var(--ink); color: #a9a9a9; }
+.es-page .es-shell { grid-template-columns: 220px 1fr; }
+.es-page .es-nav { background: var(--ink); border-right: 0; padding: 22px 12px; }
+.es-page .es-nav a { color: #fff; border-radius: var(--r); padding: 10px 12px; }
+.es-page .es-nav a:hover { background: #222; color: #fff; }
+.es-page .es-nav a[aria-current] { background: var(--signal); color: var(--ink); }
+.es-page .es-nav__who { color: #fff; border-top-color: #343434; }
+.es-page .es-nav__who small { color: #a9a9a9; }
+.es-page .pr-count { background: var(--signal); color: var(--ink); font-weight: 600; }
+.es-page .es-nav a[aria-current] .pr-count { background: var(--ink); color: var(--signal); }
+
+/* conteúdo */
+.es-page .es-main { padding: 32px clamp(16px, 3vw, 40px) 80px; max-width: 1260px; }
+.es-page .es-head { border-bottom: 1px solid var(--ink); padding-bottom: 18px; margin-bottom: 22px; }
+.es-page .es-head h1 { font-size: clamp(2.1rem, 4.6vw, 3.8rem); line-height: .94; letter-spacing: -.045em; font-weight: 500; }
+.es-page .es-sub { color: var(--mute); margin-top: 10px; max-width: 62ch; }
+.es-page .es-card { background: #fff; border: 0; border-radius: var(--r); box-shadow: none; padding: 22px; }
+.es-page .es-card h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; display: flex; align-items: center; gap: 10px; }
+.es-page .es-card h2::before { content: ""; width: 10px; height: 10px; background: var(--signal); flex: none; }
+.es-page .es-alert { background: #fff; border: 0; border-left: 4px solid var(--signal); border-radius: var(--r); }
+.es-page .es-success { border-left: 4px solid var(--signal); }
+.es-page .es-empty { background: #fff; border: 1px dashed var(--line); border-radius: var(--r); }
+
+/* KPIs: números grandes */
+.es-page .es-tile { background: #fff; border: 0; border-radius: var(--r); padding: 18px 20px; color: var(--ink); }
+.es-page .es-tile b, .es-page .pr-tile b { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 500; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; order: 2; }
+.es-page .es-tile span { order: 1; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); }
+.es-page .es-tile small { order: 3; }
+.es-page a.es-tile:hover, .es-page button.es-tile:hover { outline: 2px solid var(--ink); border-color: transparent; }
+
+/* botões */
+.es-page .btn { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: var(--r); padding: 12px 18px; font-size: 14px; box-shadow: none; transform: none; }
+.es-page .btn:hover { background: #000; box-shadow: none; transform: none; }
+.es-page .btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.es-page .btn--ghost:hover { background: var(--ink); color: #fff; }
+.es-page .btn--sm { padding: 7px 12px; font-size: 13px; min-height: 34px; }
+.es-page .es-top .btn--ghost { color: #fff; border-color: #fff; }
+.es-page .es-top .btn--ghost:hover { background: #fff; color: var(--ink); }
+.es-page .es-main form .btn:not(.btn--ghost)[type=submit], .es-page .es-quick .btn:not(.btn--ghost):first-child { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+
+/* formulários */
+.es-page .es-role select { background: #222; color: #fff; border: 1px solid #343434; border-radius: var(--r); }
+.es-page .es-role select option { background: #222; }
+.es-page .es-f input, .es-page .es-f select, .es-page .es-f textarea, .es-page .es-table select, .es-page .pr-num, .es-page .es-main input:not([type=checkbox]):not([type=radio]), .es-page .es-main textarea {
+  background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: var(--r); }
+.es-page .es-f select option, .es-page .es-table select option { background: #fff; }
+.es-page .es-f span { color: var(--ink); font-weight: 500; }
+.es-page .es-err, .es-page .es-bad { color: var(--alert-text); }
+.es-page .es-ok, .es-page .pr-net { color: var(--signal-deep); }
+.es-page .es-warn, .es-page .es-lock { color: #8a5a00; }
+.es-page .es-calc, .es-page .es-timeline time, .es-page .es-audit code { color: var(--ink); font-weight: 600; }
+
+/* tabelas */
+.es-page .es-tablewrap { background: #fff; border-radius: var(--r); }
+.es-page .es-table th { color: var(--ink); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--line); padding: 12px; }
+.es-page .es-table td { border-bottom: 1px solid var(--line); padding: 12px; }
+.es-page .pr-table tfoot th { border-top: 1px solid var(--ink); text-transform: none; letter-spacing: 0; font-size: 13px; }
+.es-page .pr-sum td { border-top: 1px solid var(--ink); }
+
+/* estados (chips como na app) */
+.es-page .es-badge { background: transparent; color: var(--mute); border: 1px solid var(--line); border-radius: 100px; padding: 2px 10px; font-weight: 500; }
+.es-page .es-badge--approved, .es-page .es-badge--active, .es-page .es-badge--justified, .es-page .es-badge--available, .es-page .es-badge--paid { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+.es-page .es-badge--pending_approval, .es-page .es-badge--under_review, .es-page .es-badge--quarantined, .es-page .es-badge--draft,
+.es-page .es-badge--calculated, .es-page .es-badge--submitted, .es-page .es-badge--returned { background: var(--ink); border-color: var(--ink); color: #fff; }
+.es-page .es-badge--rejected, .es-page .es-badge--unjustified { background: transparent; border-color: var(--alert-text); color: var(--alert-text); }
+.es-page .es-chip { background: #ececec; color: var(--ink); }
+.es-page .es-chip--7, .es-page .es-chip--expirado { background: transparent; border: 1px solid var(--alert-text); color: var(--alert-text); }
+.es-page .es-chip--30 { background: var(--ink); color: #fff; }
+
+/* passos, calendário, auditoria, medidores */
+.es-page .es-stepper button, .es-page .es-stepper--sm li { border-color: var(--ink); border-radius: var(--r); }
+.es-page .es-stepper span { background: #e9e9e9; color: var(--ink); }
+.es-page .es-stepper .is-cur, .es-page .es-stepper .is-cur button { color: #fff; background: var(--ink); border-color: var(--ink); }
+.es-page .es-stepper .is-cur span { background: var(--signal); color: var(--ink); }
+.es-page .es-stepper .is-done span { background: var(--signal); }
+.es-page .es-meter { background: #e9e9e9; border-radius: 0; }
+.es-page .es-meter i { background: var(--ink); }
+.es-page .es-day { background: #fff; border-color: var(--line); border-radius: var(--r); }
+.es-page .es-day.is-we { background: #f7f7f7; }
+.es-page .es-day.is-hol { border-color: var(--ink); }
+.es-page .es-day.is-today { border: 2px solid var(--ink); }
+.es-page .es-ev--ok { background: var(--signal); } .es-page .es-ev--pend { background: var(--ink); color: #fff; } .es-page .es-ev--abs { background: #d9d9d9; }
+.es-page .es-audit li { border-bottom-color: var(--line); background: #fff; }
+.es-page .es-check .ok { color: var(--signal-deep); } .es-page .es-check .no { color: var(--alert-text); }
+.es-page .es-org ul { border-left-color: var(--line); }
+.es-page .es-toast { background: var(--ink); color: #fff; border: 0; border-left: 4px solid var(--signal); border-radius: var(--r); }
+.es-page .es-toast.is-bad { border-left-color: var(--alert-text); }
+
+/* gráficos (Professional / Enterprise): paleta sobre papel */
+.es-page .pr-t { fill: var(--ink); }
+.es-page .pr-l { fill: #555; }
+.es-page .pr-sw { box-shadow: none; }
+.es-page .pr-sw--0 { background: #141414; color: #141414; } .es-page .pr-sw--1 { background: #00c800; color: #00c800; } .es-page .pr-sw--2 { background: #2266ec; color: #2266ec; }
+.es-page .pr-sw--3 { background: #ec6a3c; color: #ec6a3c; } .es-page .pr-sw--4 { background: #8a8a8a; color: #8a8a8a; } .es-page .pr-sw--5 { background: #f9609f; color: #f9609f; }
+.es-page .pr-stack { box-shadow: none; border-radius: 0; }
+.es-page .pr-hl { outline: 2px solid var(--ink); }
+.es-page .en-bar { box-shadow: none; border-radius: 0; }
+.es-page .en-h0 { background: #f4f4f4; } .es-page .en-h1 { background: #e0f9e0; } .es-page .en-h2 { background: #b8f5b8; }
+.es-page .en-h3 { background: #6df06d; } .es-page .en-h4 { background: #00e000; } .es-page .en-h5 { background: #141414; color: #fff; }
+.es-page .en-ins { border-left: 4px solid var(--signal); }
+.es-page .en-ins--hi { border-left-color: var(--ink); }
+.es-page .en-answer { background: #fff; border: 0; border-left: 4px solid var(--signal); border-radius: var(--r); }
+.es-page .en-code { background: var(--ink); color: #f2f2f2; border: 0; border-radius: var(--r); }
+
+@media (max-width: 860px) {
+  .es-page .es-shell { grid-template-columns: 1fr; }
+  .es-page .es-nav { border-bottom: 0; }
+  .es-page .es-main { padding: 22px 14px 64px; }
+}
+
+/* sem os campos de cor / vidro da landing */
+body.es-page::before, body.es-page::after { content: none !important; display: none !important; background: none !important; }
+.es-page .es-shell, .es-page .es-main { background: var(--bg); }
+.es-page .es-main:focus, .es-page .es-main:focus-visible { outline: none; box-shadow: none; }
+/* toast escondido não pode espreitar no fundo */
+.es-page .es-toast { visibility: hidden; }
+.es-page .es-toast.is-on { visibility: visible; }
+/* KPIs numa linha */
+.es-page .es-tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.es-page .es-tile b, .es-page .pr-tile b { font-size: clamp(1.35rem, 2.1vw, 1.9rem); white-space: nowrap; }
+@media (max-width: 860px) { .es-page .es-tiles { grid-template-columns: 1fr 1fr; } .es-page .es-tile b, .es-page .pr-tile b { font-size: 1.25rem; white-space: normal; } }
+.es-page .es-stepper button:disabled { opacity: 1; color: #8a8a8a; border-color: var(--line); background: #fff; }

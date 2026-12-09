@@ -193,4 +193,5 @@ Migração `013_payroll.sql`, motor `src/payroll/engine.ts`, rotas `src/http/rou
   - `bank.csv`, só para aprovadores, auditado e com neutralização de fórmulas;
   - `declarations`: folha de INSS (3% + 4%) e retenções de IRPS, com prazo no dia 10 do mês seguinte.
 - Portal do colaborador: `GET /v1/me/payslips` e `/v1/me/payslips/:id`, que mostram só recibos aprovados ou pagos.
+- Ecrãs: `web/js/views/payroll.js`. Em Empresa → Payroll há fichas salariais, processamentos, variáveis do mês, aprovação, ficheiro do banco e declarações. Em Eu → Os meus recibos, o recibo pode ser impresso.
 - Tabela de IRPS (CIRPS art. 65-A) e taxas: **a validar com contabilista antes de uso em produção.**
