@@ -37,6 +37,27 @@ Alojamento e base de dados, armazenamento de objectos, envio de email e gestão 
 8. **Assinatura electrónica:** que valor tem o aceite de documentos na plataforma, com registo de hora, IP e hash?
 9. **Piloto gratuito:** que cláusulas mínimas são necessárias, incluindo responsabilidade, fim do piloto e devolução e eliminação dos dados?
 
+**E6: recrutamento, integração e avaliação** (detalhe em `docs/essential/13-RECRUITING-DEVELOPMENT.md`)
+
+10. **Candidatos:**
+    - O consentimento na candidatura pública é a base legal certa?
+    - Os 180 dias de retenção por omissão (configurável entre 30 e 730) são adequados para candidatos não seleccionados?
+    - É possível guardar o CV para outras vagas, e com que consentimento?
+11. **Origem e importação:**
+    - Registar a origem (`linkedin`, `whatsapp`…) e importar candidatos a partir de um CSV exportado pelo cliente levanta questões?
+    - Que garantias contratuais exigir ao cliente sobre a origem desses dados?
+12. **Avaliação de desempenho:**
+    - Que direitos tem o trabalhador na Lei 13/2023 (conhecer os critérios, ver a fundamentação, contestar)?
+    - Prazo e efeitos de uma avaliação que fica "final" quando o trabalhador não responde?
+    - Durante quanto tempo guardar as avaliações e as notas, que são imutáveis?
+13. **Sinais de viés:**
+    - Mostrar ao RH estatísticas agregadas por supervisor (desvio em relação ao revisor independente, descida de notas depois de uma contestação) é tratamento de dados do supervisor? Que base legal e que limites se aplicam?
+    - Confirmar que não constituem decisão automatizada, já que nenhuma decisão é automática.
+14. **Integração e passagem de testemunho:**
+    - Os resultados dos testes do plano do dia 1 podem ser usados no período experimental?
+    - Que informação deve ser dada ao trabalhador sobre isso?
+    - Bloquear a cessação no sistema até a passagem estar concluída cria algum risco, sabendo que não impede a cessação legal e apenas atrasa o registo?
+
 ## 5. Modelos em rascunho
 
 ### 5.1 Termos do piloto — RASCUNHO — não usar sem revisão de jurista moçambicano

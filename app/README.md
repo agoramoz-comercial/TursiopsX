@@ -64,6 +64,16 @@ Escopos de leitura: RH/Admin = organização · Gestor = equipa directa e indire
 | E5-4 Jurídico | ⏳ | pacote em `docs/legal/REVIEW-PACK.md` (perguntas e rascunhos), por enviar a um jurista moçambicano |
 | E5-5 Piloto | ✅ plano / ⏳ empresas | `GET /v1/admin/pilot-metrics` (só agregados); `docs/pilot/` (plano com gates, formação); `docs/runbooks/` (incidentes, onboarding, recuperação de conta, deploy) |
 
+## O que o E6 entrega (recrutamento, integração, avaliação justa)
+Detalhe em `docs/essential/13-RECRUITING-DEVELOPMENT.md`. Migrações 008–011.
+
+| Peça | Estado | O que contém |
+|---|---|---|
+| A Recrutamento | ✅ | `/v1/jobs`, `/v1/applications`, página pública `/carreiras/<empresa>/<vaga>`, partilha no LinkedIn com `?src=linkedin` (**partilha mais link, não é API**), importação CSV, retenção e eliminação de candidatos; `test/recruiting.test.ts` |
+| B Integração | ✅ | `/v1/learning-templates`, `/v1/learning-plans`, `/v1/me/learning-plan`; ecrãs "O meu plano" e "Integração"; `test/learning.test.ts` |
+| D Conhecimento | ✅ | `/v1/processes` (versões), `/v1/handovers`; a cessação fica bloqueada sem passagem; `test/knowledge.test.ts` |
+| C Avaliação justa | ✅ | `/v1/review-cycles`, `/v1/reviews` (notas, calibração, aceitar, contestar, decidir, sinais); ecrãs "Avaliações" e "Ciclos de avaliação"; `test/development.test.ts` |
+
 ## Interface web mínima (piloto)
 HTML + JS sem build e sem dependências em `web/`, servido pelo próprio Fastify em `/app/` (mesmo domínio: cookie `__Host-`, CSRF e CSP `script-src 'self'` sem inline). Lista fechada de ficheiros lida no arranque (sem path traversal). Navegação por hash; todo o conteúdo dinâmico entra como texto (sem `innerHTML`).
 | Bloco | Ecrãs |
@@ -148,6 +158,7 @@ TEST_ADMIN_URL=postgres://postgres:...@localhost:5432/postgres npm test
 Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie `SameSite=Strict`).
 
 ## Limitações conhecidas (próximas iterações)
+- E6: LinkedIn só com partilha mais link (N1) e CSV (N2); emails a candidatos pelo `logSender`; o sinal de retaliação não mostra o nome do supervisor; revisão jurídica das perguntas 10–14 por fazer.
 - Interface web mínima: sem carregamento de documentos/contratos pelo RH, ausências, delegações, auditoria nem ajustes de saldo (continuam disponíveis na API). Sem QR code para o MFA (chave introduzida manualmente).
 - Fonte Inter Tight vem do Google Fonts (CSP permite `fonts.googleapis.com`/`fonts.gstatic.com`); auto-alojar antes de produção.
 - Emails de convite saem pelo `logSender` (não envia) até escolher o fornecedor de email transaccional; `PUBLIC_URL` define o link.

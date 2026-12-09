@@ -126,3 +126,17 @@ stateDiagram-v2
 
 ## Documento (pipeline)
 `UPLOADED → QUARANTINED → SCANNING → (CLEAN → AVAILABLE) | REJECTED`; `AVAILABLE → EXPIRING → EXPIRED`; `AVAILABLE → REPLACED` (nova versão).
+
+## Recrutamento, integração, conhecimento e avaliação (E6)
+Detalhe e regras em `13-RECRUITING-DEVELOPMENT.md`.
+
+| Objecto | Transições | Guardas |
+|---|---|---|
+| Vaga | `DRAFT → OPEN → CLOSED` | só abre com critérios de avaliação; candidaturas só com a vaga `OPEN` |
+| Candidatura | `RECEIVED → SCREENING → INTERVIEW → OFFER → HIRED`; `REJECTED` ou `WITHDRAWN` a partir de qualquer fase aberta | `HIRED` cria a ficha e o convite; cada mudança fica num evento append-only |
+| Plano de integração | `ACTIVE → COMPLETED \| CANCELLED` | um plano activo por colaborador; supervisor ≠ mentor ≠ colaborador; fica `COMPLETED` quando todas as tarefas estão confirmadas |
+| Tarefa do plano | `TODO → SUBMITTED → CONFIRMED`; `SUBMITTED → REVISION → SUBMITTED` | quem confirma é o supervisor; o pedido de revisão exige um motivo |
+| Procedimento | `ACTIVE → ARCHIVED` | cada edição cria uma versão append-only |
+| Passagem de testemunho | `OPEN → DONE \| WAIVED \| CANCELLED` | abre com `TERMINATION_PENDING`; `DONE` exige um novo dono para cada procedimento; `WAIVED` exige um motivo (≥10 caracteres); `CANCELLED` se o colaborador voltar a `ACTIVE`; **`TERMINATED` fica bloqueado enquanto a passagem estiver `OPEN`** |
+| Ciclo de avaliação | `DRAFT → OPEN → CLOSED` | os critérios só mudam em `DRAFT`; para abrir são precisos ≥3 critérios |
+| Avaliação | `IN_PROGRESS → PUBLISHED` ou `IN_PROGRESS → CALIBRATION → PUBLISHED`; `PUBLISHED → FINAL` (aceite ou fim do prazo); `PUBLISHED → CONTESTED → FINAL` | três pessoas diferentes; nota ≠ 3 exige evidência; notas submetidas imutáveis; divergência ≥2 entre supervisor e revisor leva a `CALIBRATION`; o revisor da contestação não pode ser o supervisor |

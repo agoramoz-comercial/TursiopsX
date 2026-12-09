@@ -50,5 +50,19 @@ Prioridade MoSCoW · Estimativa relativa (pontos, Fibonacci) · Fase do roadmap.
 | E5-4 | Revisão jurídica (termos, privacidade, modelos) | M | — | — | ⏳ pacote pronto, por enviar a jurista |
 | E5-5 | Piloto 3–5 empresas, formação, runbooks | M | 8 | todos | ✅ plano/runbooks/métricas; ⏳ empresas piloto |
 
-**Won't (Essential):** Payroll, IRPS/INSS, ATS, IA, API pública, BI, biometria.
+## E6 — Recrutamento, integração e desempenho justo
+Detalhe em `13-RECRUITING-DEVELOPMENT.md`.
+
+| ID | História | Esforço | Estado |
+|---|---|---|---|
+| E6-A | ATS leve: vagas, página pública, candidatura com CV e consentimento, fases, scorecard com evidência, contratar → ficha, convite e plano; partilha no LinkedIn (N1) e importação CSV (N2); retenção e eliminação de candidatos | L | ✅ |
+| E6-B | Plano de integração 30-60-90: modelos, supervisor e mentor, tarefas com critério de "feito", testes com nota automática ou grelha, check-ins | M | ✅ |
+| E6-D | Procedimentos versionados; passagem de testemunho que bloqueia `TERMINATED` | M | ✅ |
+| E6-C | Avaliação justa: critérios fixos, evidência obrigatória, três vozes, calibração, contestação com revisor ≠ supervisor, sinais de viés | L | ✅ |
+| E6-J | Revisão jurídica dos novos tratamentos (perguntas 10–14) | — | ⏳ |
+| E7 | Perfil do LinkedIn em PDF anexado à candidatura; nome do supervisor no sinal de retaliação; pesos por critério | — | backlog |
+
+**Nota:** a E6 traz para dentro do produto o ATS e o "desempenho avançado", que antes estavam excluídos do Essential. A decisão foi do fundador em 2026-12. A versão é deliberadamente leve: sem IA a decidir sobre pessoas e sem integração automática com o LinkedIn.
+
+**Won't (Essential):** Payroll, IRPS/INSS, IA a decidir sobre pessoas, API pública, BI, biometria.
 **Total indicativo:** 16–22 semanas com a equipa mínima do prompt.
