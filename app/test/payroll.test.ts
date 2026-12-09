@@ -63,6 +63,9 @@ describe('payroll real', () => {
     expect((await hr.req('PUT', `/v1/employees/${E.b}/pay`, { baseSalary: 26000, version: 9 })).body.error).toBe('version_conflict');
     const g = await hr.req('GET', `/v1/employees/${E.a}/pay`);
     expect(g.body).toMatchObject({ baseSalary: 125000, nibHint: '8901' }); expect(JSON.stringify(g.body)).not.toContain(NIB);
+    const list = (await hr.req('GET', '/v1/payroll/employees')).body.items;
+    expect(list.find((e: any) => e.id === E.a)).toMatchObject({ baseSalary: 125000, nibHint: '8901' }); expect(JSON.stringify(list)).not.toContain(NIB);
+    expect((await col.req('GET', '/v1/payroll/employees')).status).toBe(403);
     const raw = await owner((c) => c.query('select nib_enc from employee_pay where employee_id = $1', [E.a]));
     expect(raw.rows[0].nib_enc).not.toContain(NIB);
     const aud = await owner((c) => c.query("select diff::text d from audit_event where action like 'payroll.pay_%'"));

@@ -90,6 +90,13 @@ export function payrollRoutes(app: FastifyInstance, o: AppOptions) {
     return { employeeId: id.data, version: r.version };
   });
 
+  secured(app, db, 'GET', '/v1/payroll/employees', { auth: 'session', permission: 'payroll.manage' }, async ({ tx }) => ({
+    items: (await tx.query(`select e.id, e.employee_no, e.full_name, e.status, ep.base_salary, ep.allowances, ep.dependants, ep.nib_hint, ep.version
+                              from employee e left join employee_pay ep on ep.employee_id = e.id
+                             where e.status not in ('TERMINATED','ARCHIVED') order by e.employee_no`)).rows
+      .map((r) => ({ id: r.id, employeeNo: r.employee_no, fullName: r.full_name, status: r.status, baseSalary: N(r.base_salary), allowances: N(r.allowances), dependants: r.dependants, nibHint: r.nib_hint, version: r.version })),
+  }));
+
   // ---------- processamentos ----------
   secured(app, db, 'GET', '/v1/payroll-runs', { auth: 'session', permission: 'payroll.manage' }, async ({ tx }) => ({
     items: (await tx.query(`select r.*, (select coalesce(sum(net),0) from payroll_item i where i.run_id = r.id) net, (select count(*)::int from payroll_item i where i.run_id = r.id) headcount
