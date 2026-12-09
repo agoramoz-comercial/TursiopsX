@@ -109,7 +109,8 @@ export function reportRoutes(app: FastifyInstance, { db, store, fieldKey }: AppO
       .header('content-security-policy', "default-src 'none'; sandbox")
       .header('cross-origin-resource-policy', 'same-origin')
       .header('cache-control', 'private, no-store');
-    return reply.send(data);
+    // Ficheiro guardado (não HTML gerado): CSP com sandbox, content-type fixo, CORP same-origin.
+    return reply.send(data); // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
   });
 }
 

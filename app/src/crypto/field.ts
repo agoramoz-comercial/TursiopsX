@@ -12,7 +12,7 @@ export class FieldCipher {
     if (this.key.length !== 32) throw new Error('FIELD_KEY must be 32 bytes base64');
   }
   encrypt(plain: string, tenantId: string, field: string): string {
-    const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', this.key, iv);
+    const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', this.key, iv, { authTagLength: 16 });
     c.setAAD(Buffer.from(tenantId + '|' + field));
     const ct = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
     return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), ct.toString('base64')].join(':');
@@ -20,7 +20,7 @@ export class FieldCipher {
   decrypt(blob: string, tenantId: string, field: string): string {
     const [v, iv, tag, ct] = blob.split(':');
     if (v !== 'v1' || !iv || !tag || !ct) throw new Error('bad ciphertext');
-    const d = createDecipheriv('aes-256-gcm', this.key, Buffer.from(iv, 'base64'));
+    const d = createDecipheriv('aes-256-gcm', this.key, Buffer.from(iv, 'base64'), { authTagLength: 16 });
     d.setAAD(Buffer.from(tenantId + '|' + field)); d.setAuthTag(Buffer.from(tag, 'base64'));
     return Buffer.concat([d.update(Buffer.from(ct, 'base64')), d.final()]).toString('utf8');
   }
