@@ -341,6 +341,41 @@ try {
   await employee.locator('.chip', { hasText: 'Aprovado' }).first().waitFor();
   step('supervisora confirmou e corrigiu pela grelha');
 
+  // ---------- 9b. Avaliação justa: ciclo → auto-avaliação → supervisora (com evidência) ----------
+  await admin.goto(BASE + '/app/#/ciclos/novo'); await admin.reload();
+  await admin.getByLabel('Nome', { exact: true }).fill('Ciclo sintético 2027');
+  await admin.getByLabel('Início do período').fill('2027-01-01');
+  await admin.getByLabel('Fim do período').fill('2027-06-30');
+  for (const [i, [l, d]] of [['Qualidade', 'entregas sem erros que obriguem a refazer'], ['Prazos', 'cumpre os prazos acordados ou avisa antes'], ['Equipa', 'partilha informação e ajuda quando pedem']].entries()) {
+    await admin.getByLabel('Critério').nth(i).fill(l); await admin.getByLabel('"Cumpre" quando…').nth(i).fill(d);
+  }
+  await admin.getByRole('button', { name: 'Criar rascunho' }).click();
+  await toastSays(admin, /Ciclo criado/);
+  await admin.getByLabel('Pessoa avaliada').selectOption({ label: 'Colaborador Sintético' });
+  await admin.getByLabel('Revisor independente').selectOption({ label: 'Candidata Sintética' });
+  await admin.getByRole('button', { name: 'Adicionar ao ciclo' }).click();
+  await toastSays(admin, /Adicionado/);
+  await admin.getByRole('button', { name: 'Abrir ciclo' }).click();
+  await toastSays(admin, /Ciclo aberto/);
+  await shot(admin, '26a-ciclo-avaliacao');
+  for (const [pg, note] of [[employee, 4], [manager, 2]] as const) {
+    await pg.goto(BASE + '/app/#/avaliacoes'); await pg.reload();
+    await pg.locator('.ruled li', { hasText: 'Por fazer' }).first().locator('a').click();
+    for (const c of ['Qualidade', 'Prazos', 'Equipa']) {
+      const g = pg.getByRole('group', { name: c });
+      await g.locator('label.pill', { hasText: c === 'Qualidade' ? new RegExp(`^${note} ·`) : /^3 ·/ }).click();
+    }
+    await pg.getByRole('button', { name: 'Submeter avaliação' }).click();
+    await pg.getByText(/precisam de evidência.*: Qualidade\./).waitFor();
+    await pg.getByRole('group', { name: 'Qualidade' }).locator('textarea').fill('Relatório de Março entregue com 2 erros corrigidos pela equipa (sintético).');
+    if (pg === manager) await shot(pg, '26b-avaliar-com-evidencia-telemovel');
+    await pg.getByRole('button', { name: 'Submeter avaliação' }).click();
+    await pg.getByRole('button', { name: 'Submeter', exact: true }).click();
+    await toastSays(pg, /Avaliação submetida/);
+  }
+  await employee.reload(); await employee.getByText('Submetidas: 2/3').waitFor();
+  step('ciclo aberto; auto-avaliação e supervisora com evidência; independente pendente');
+
   // ---------- 10. Procedimento do colaborador → saída → passagem de testemunho → cessação ----------
   await employee.goto(BASE + '/app/#/procedimentos/novo'); await employee.reload();
   await employee.getByLabel('Título').fill('Arquivo de facturas (sintético)');
