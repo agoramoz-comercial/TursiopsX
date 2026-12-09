@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /archive/
+Disallow: /essential.html
+Disallow: /dashboard.html
+Disallow: /welcome.html
+
+Sitemap: https://tursiopsx.online/sitemap.xml

@@ -79,3 +79,6 @@ Weight 500 for headings, never bold display type.
   and no frameworks unless asked. Target Lighthouse mobile ≥ 90.
 - The layout must work at 390px with a 12–16px gutter and no horizontal scroll.
 - Add a global `[hidden] { display: none !important; }`, because component `display` rules override the UA style.
+
+## Brand
+Logotipo e tipografia TursiopsX: ver `docs/BRAND-LOGO.md` (obrigatório em qualquer trabalho visual).

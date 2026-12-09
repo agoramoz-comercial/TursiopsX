@@ -1,0 +1,5 @@
+numero,nome_completo,email,departamento,funcao,data_admissao,tipo_contrato
+C-101,Exemplo Sintético Um,exemplo.um@empresa-demo.co.mz,Operações,Técnico,2025-03-01,Prazo certo
+C-102,Exemplo Sintético Dois,exemplo.dois@empresa-demo.co.mz,Comercial,Vendedor,2024-11-15,Prazo indeterminado
+C-103,Exemplo Com Erro,email-invalido,Comercial,Vendedor,2024-13-40,Prazo certo
+C-101,Duplicado Do Primeiro,exemplo.um@empresa-demo.co.mz,Operações,Técnico,2025-03-01,Prazo certo

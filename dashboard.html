@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TursiopsX — Painel de RH (demonstração)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
+<style>
+:root{--bg:#0a0a0b;--tile:#1a1a1c;--tile2:#232326;--line:#2c2c30;--ink:#f4f4f5;--mute:#8d8d94;--v:#A62BEB;--v2:#7a1fc0;--vl:#d9b8ff;--ok:#5ee0a0;--bad:#ff6b6b;--warn:#ffb44d;
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font:400 14px/1.4 var(--f);color:var(--ink);
+background:linear-gradient(180deg,#2a1640 0%,#0f0a16 22%,#050505 60%);min-height:100vh;padding:clamp(12px,4vw,60px)}
+h1,h2,h3,p,ul{margin:0}ul{list-style:none;padding:0}button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:1280px;margin:0 auto;background:var(--bg);border-radius:28px;padding:18px;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.logo{font-size:22px;letter-spacing:-.02em;background:linear-gradient(90deg,#A8A8A8,#F5F5F5);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+.logo span{background:linear-gradient(45deg,#1A0B2E 10%,#A62BEB 85%);-webkit-background-clip:text;background-clip:text}
+.tabs{display:flex;gap:4px;margin:0 auto;background:var(--tile);padding:4px;border-radius:999px;overflow-x:auto;max-width:100%}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:999px;color:#c9c9ce;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tabs button.on{background:#fff;color:#000}
+.icons{display:flex;gap:8px}
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--tile);display:grid;place-items:center}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6a1fa6,#d9b8ff);display:grid;place-items:center;font-weight:600;font-size:13px}
+.demo{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:center;margin:-6px 0 12px}
+/* grid */
+.grid{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px}
+.col{display:grid;gap:12px;align-content:start}
+.t{background:var(--tile);border-radius:20px;padding:18px;position:relative}
+.t h3{font-weight:500;font-size:16px}
+.go{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:0;background:var(--tile2);display:grid;place-items:center;font-size:14px}
+.big{font-size:30px;font-weight:500;letter-spacing:-.02em;margin-top:12px}
+.big small{font-size:16px;color:var(--mute)}
+.pill{position:absolute;top:16px;right:16px;font-size:11px;background:var(--tile2);padding:3px 9px;border-radius:999px}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+/* hero card */
+.hero{background:linear-gradient(120deg,#f3e9ff 0%,#d9b8ff 40%,#9b4be0 100%);color:#140820;min-height:200px}
+.hero .go{background:#fff;color:#000}
+.hero .big{font-size:clamp(40px,5vw,64px);margin-top:28px}.hero .big small{color:#5b3a7a;font-size:.5em}
+.hero .chips{display:flex;gap:6px;margin-top:10px}.hero .chips span{background:#fff;border-radius:999px;padding:4px 10px;font-size:11px}
+.spark{position:absolute;right:18px;bottom:18px;display:flex;gap:3px;align-items:flex-end;height:44px}
+.spark i{width:3px;background:#1a0b2e;border-radius:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goal{background:linear-gradient(90deg,#2b2b30 45%,var(--tile) 45%)}
+/* gauge */
+.gauge{display:grid;place-items:center;margin:8px 0 6px}
+.gauge svg{width:100%;max-width:240px}
+.legend li{display:flex;justify-content:space-between;font-size:12px;color:#c9c9ce;padding:3px 0}
+.legend b{font-weight:400}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px}
+/* bars */
+.bars{display:grid;grid-template-columns:24px repeat(6,1fr);gap:10px;align-items:end;height:170px;margin-top:20px}
+.yax{display:flex;flex-direction:column;justify-content:space-between;height:100%;font-size:10px;color:var(--mute)}
+.bar{display:flex;flex-direction:column;gap:3px;justify-content:flex-end;height:100%}
+.bar i{border-radius:5px;display:block}
+.bar i:nth-child(1){background:#e7d4ff}.bar i:nth-child(2){background:#8a7a9e}.bar i:nth-child(3){background:#55505e}.bar i:nth-child(4){background:#3b3840}
+.xax{display:grid;grid-template-columns:24px repeat(6,1fr);gap:10px;font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
+.keys{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--mute);margin-top:14px}
+.keys span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px}
+/* activity */
+.seg{display:flex;gap:4px;background:var(--tile2);padding:3px;border-radius:999px;margin:16px 0 8px;width:max-content}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;color:var(--mute);font-size:12px}.seg button.on{background:#fff;color:#000}
+.act li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.act li:last-child{border:0}
+.act .ic{width:34px;height:34px;border-radius:10px;background:var(--tile2);display:grid;place-items:center;font-size:15px;flex:none}
+.act p{font-size:13px;font-weight:500}.act small{color:var(--mute);font-size:11px}
+.act .st{margin-left:auto;font-size:12px;font-weight:600;text-align:right}
+/* payroll card */
+.pay{background:linear-gradient(160deg,#2a2440 0%,#121216 55%,#3a1a5c 120%);border:1px solid #3a3150;min-height:190px}
+.pay .brand{font-weight:700;letter-spacing:.04em;font-size:15px}
+.pay .big{margin-top:40px}
+.pay .chips span{background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;font-size:11px;margin-right:6px}
+/* people */
+.people{display:flex;gap:8px;margin-top:14px}
+.people span{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:600}
+.people button{width:48px;height:48px;border-radius:12px;border:0;background:var(--tile2)}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.grid .col:nth-child(2){grid-column:1/-1;order:-1}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap}.tabs{order:3;margin:0}.icons{margin-left:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="logo" href="index.html" aria-label="TursiopsX">Tursiops<span>X</span></a>
+    <nav class="tabs" aria-label="Módulos">
+      <button class="on">⌂ Início</button><button>◎ Pessoas</button><button>⇄ Payroll</button><button>▤ Contratos</button><button>◇ Recrutamento</button><button>✓ Compliance</button><button>✦ IA</button>
+    </nav>
+    <div class="icons"><button class="ib" aria-label="Notificações">🔔</button><button class="ib" aria-label="Definições">⚙</button><span class="av" aria-label="Utilizador">RH</span></div>
+  </header>
+  <p class="demo">Demonstração sintética · dados fictícios · Empresa Exemplo, Lda.</p>
+
+  <main class="grid">
+    <!-- Coluna 1 -->
+    <section class="col">
+      <article class="t"><h3>Colaboradores activos</h3><span class="pill up">▲ 4%</span><p class="big">184</p></article>
+      <article class="t"><h3>Rotatividade (12m)</h3><span class="pill dn">▼ 2%</span><p class="big">7,8<small>%</small></p></article>
+      <article class="t">
+        <h3>Custo de pessoal por departamento</h3><button class="go" aria-label="Abrir">↗</button>
+        <div class="gauge">
+          <svg viewBox="0 0 200 120" aria-hidden="true">
+            <path d="M20 110 A80 80 0 0 1 180 110" fill="none" stroke="#2c2c30" stroke-width="14"/>
+            <path d="M20 110 A80 80 0 0 1 52 46" fill="none" stroke="#5ee0a0" stroke-width="4"/>
+            <path d="M70 34 A80 80 0 0 1 130 34" fill="none" stroke="#e7d4ff" stroke-width="22"/>
+            <path d="M148 46 A80 80 0 0 1 180 110" fill="none" stroke="#A62BEB" stroke-width="4"/>
+            <text x="100" y="98" text-anchor="middle" fill="#f4f4f5" font-size="22" font-family="Inter">4,2 M</text>
+            <text x="100" y="114" text-anchor="middle" fill="#8d8d94" font-size="9">MZN / mês</text>
+          </svg>
+        </div>
+        <ul class="legend">
+          <li><span><i style="background:#e7d4ff"></i>Operações</span><b>41%</b></li>
+          <li><span><i style="background:#A62BEB"></i>Comercial</span><b>24%</b></li>
+          <li><span><i style="background:#5ee0a0"></i>Logística</span><b>21%</b></li>
+          <li><span><i style="background:#8d8d94"></i>Administração</span><b>14%</b></li>
+        </ul>
+      </article>
+      <article class="t">
+        <h3>Aprovações rápidas</h3>
+        <div class="people"><span style="background:#3b2a55">AM</span><span style="background:#2a3b55">JC</span><span style="background:#55402a">FN</span><button aria-label="Ver todas">↻</button></div>
+      </article>
+    </section>
+
+    <!-- Coluna 2 -->
+    <section class="col">
+      <article class="t hero">
+        <h3>Folha salarial · Novembro</h3><button class="go" aria-label="Abrir">↗</button>
+        <p class="big">3 912 480<small>,00 MZN</small></p>
+        <div class="chips"><span>▲ 3%</span><span>INSS + IRPS calculados</span></div>
+        <div class="spark" aria-hidden="true"><i style="height:20%"></i><i style="height:35%"></i><i style="height:28%"></i><i style="height:50%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:72%"></i><i style="height:66%"></i><i style="height:80%"></i><i style="height:74%"></i><i style="height:90%"></i><i style="height:84%"></i><i style="height:100%"></i></div>
+      </article>
+      <div class="two">
+        <article class="t goal"><h3>Meta de contratação</h3><button class="go" aria-label="Abrir">↗</button><p class="big">12<small> /20 vagas</small></p></article>
+        <article class="t"><h3>Férias pendentes</h3><button class="go" aria-label="Abrir">↗</button><p class="big">7<small> pedidos</small></p></article>
+      </div>
+      <article class="t">
+        <h3>Horas por categoria</h3><span class="pill" style="right:56px">6 meses ⌄</span><button class="go" aria-label="Abrir">↗</button>
+        <div class="bars" aria-label="Gráfico de horas (demonstração)">
+          <div class="yax"><span>6k</span><span>4k</span><span>2k</span><span>0</span></div>
+          <div class="bar"><i style="height:16%"></i><i style="height:12%"></i><i style="height:22%"></i><i style="height:20%"></i></div>
+          <div class="bar"><i style="height:20%"></i><i style="height:5%"></i><i style="height:28%"></i><i style="height:25%"></i></div>
+          <div class="bar"><i style="height:8%"></i><i style="height:8%"></i><i style="height:14%"></i><i style="height:12%"></i></div>
+          <div class="bar"><i style="height:22%"></i><i style="height:6%"></i><i style="height:18%"></i><i style="height:18%"></i></div>
+          <div class="bar"><i style="height:6%"></i><i style="height:10%"></i><i style="height:20%"></i><i style="height:16%"></i></div>
+          <div class="bar"><i style="height:8%"></i><i style="height:22%"></i><i style="height:8%"></i><i style="height:12%"></i></div>
+        </div>
+        <div class="xax"><span></span><span>Jun</span><span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span></div>
+        <div class="keys"><span style="--c:#e7d4ff">Horas extra</span><span style="--c:#8a7a9e">Faltas</span><span style="--c:#55505e">Formação</span><span style="--c:#3b3840">Férias</span></div>
+      </article>
+    </section>
+
+    <!-- Coluna 3 -->
+    <section class="col">
+      <article class="t">
+        <h3>Actividade de RH</h3><button class="go" aria-label="Abrir">↗</button>
+        <div class="seg" role="tablist"><button class="on">Tudo</button><button>Pessoas</button><button>Compliance</button></div>
+        <ul class="act">
+          <li><span class="ic">✍</span><div><p>Contrato assinado · Ana Mussa</p><small>28 Nov · 09:15 · Maputo</small></div><span class="st up">Concluído</span></li>
+          <li><span class="ic">⛱</span><div><p>Pedido de férias · J. Cossa</p><small>27 Nov · 16:40 · via WhatsApp</small></div><span class="st" style="color:var(--warn)">Pendente</span></li>
+          <li><span class="ic">⚠</span><div><p>3 contratos a expirar</p><small>Logística · Beira</small></div><span class="st dn">Rever</span></li>
+          <li><span class="ic">◇</span><div><p>Novo candidato · Técnico de Frio</p><small>26 Nov · score 86/100</small></div><span class="st">Triagem</span></li>
+          <li><span class="ic">₪</span><div><p>Guia INSS gerada</p><small>25 Nov · Novembro</small></div><span class="st up">Pronta</span></li>
+        </ul>
+      </article>
+      <article class="t pay">
+        <p class="brand">TURSIOPS PAY</p><button class="go" aria-label="Abrir">↗</button>
+        <p class="big">IRPS 412 760<small>,00 MZN</small></p>
+        <p style="margin-top:12px"><span class="chips"><span>Submissão até 20/12</span><span>INSS 7%</span></span></p>
+      </article>
+    </section>
+  </main>
+</div>
+</body>
+</html>

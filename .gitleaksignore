@@ -1,0 +1,4 @@
+# Falsos positivos revistos: palavras-passe fictícias de testes e o vector público RFC 6238.
+42d543907c1bdfc9112fe2e947bb1b60d77cbb6c:app/test/security.test.ts:generic-api-key:141
+42d543907c1bdfc9112fe2e947bb1b60d77cbb6c:app/test/security.test.ts:generic-api-key:142
+2729cbe5a962ce4e1378af116f67564df2af61ed:app/test/foundation.test.ts:generic-api-key:31

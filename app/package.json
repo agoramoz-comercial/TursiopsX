@@ -1,0 +1,32 @@
+{
+  "name": "tursiopsx-essential",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tursiops X Essential — E0 fundação (multiempresa, identidade, RBAC, auditoria)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "migrate": "tsx scripts/migrate.ts",
+    "test": "vitest run",
+    "sbom": "npx --yes @cyclonedx/cyclonedx-npm --omit dev --output-file sbom.cdx.json"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

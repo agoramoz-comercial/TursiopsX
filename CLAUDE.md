@@ -2,8 +2,16 @@
 
 - For any UI work in this repo (pages, sections, components), load the `tursiopsx-design` skill
   (`.claude/skills/tursiopsx-design/SKILL.md`) and reuse the tokens and components in `assets/css/main.css`.
-- Static site, no build step. Keep it dependency-free and low-bandwidth (Lighthouse mobile ≥ 90).
-- Copy rules from the waitlist brief: headlines in English, body in Portuguese (pt-MZ); no invented traction,
+- Static site (repo root), no build step. Exception: the SaaS product lives in `app/` (Node/TypeScript, see `app/README.md`) and is never deployed with the site (`.vercelignore`).
+- Static site rules: Keep it dependency-free (exception: GSAP core + ScrollTrigger + SplitText vendored in `assets/vendor/gsap`, used only by `assets/js/motion.js`) and low-bandwidth (Lighthouse mobile ≥ 90).
+- Copy rules: all copy in Portuguese (pt-MZ); no invented traction, claims as goals unless proven,
   no partner logos, no fake scarcity, synthetic demos must be labelled, keep the "advanced pre-seed" statement
   and the government-independence disclaimer.
 - Operational rules (scoring, payload, emails, metrics, publication gate) live in `docs/WAITLIST-OPERATIONS.md`.
+- Brand (logo + typography) is defined in `docs/BRAND-LOGO.md`; always follow it.
+- Project skills (`.claude/skills/`): `zabataina-3000` (business strategy, growth, fundraising),
+  `codeforge-3000` (software engineering & delivery), `wie-x` (planning, prompt architecture, templates).
+  Load the relevant one for each task; this CLAUDE.md overrides them on copy and publication rules.
+- Current site = HR OS landing (`index.html`, `assets/css/landing.css`, `assets/js/landing.js`). Old waitlist kept in `archive/`.
+  Internal strategy: `docs/STRATEGY-HR-OS.md`. Demo-request payload: `docs/WAITLIST-OPERATIONS.md` §7.
+- Essential package spec: `docs/essential/` (PRD onboarding, states, RBAC, data model, security, privacy). Clickable prototype with synthetic data: `essential.html` + `assets/js/essential.js` + `assets/css/essential.css`.

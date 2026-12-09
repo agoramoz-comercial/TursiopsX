@@ -14,5 +14,8 @@ window.TX_CONFIG = {
   endpoint: "",
   analyticsEndpoint: "",
   contactEmail: "hello@tursiopsx.com",
-  formVersion: "WL-2026.11-v1"
+  formVersion: "WL-2026.11-v1",
+  // Internal list price (MZN per employee / month) by contract tier, used ONLY for the CRM MRR/ARR estimate
+  // of the discovery form. Leave 0 until pricing is decided: the estimate is then sent as null.
+  pricing: { Starter: 0, Professional: 0, Enterprise: 0, Government: 0 }
 };

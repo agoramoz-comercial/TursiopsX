@@ -148,3 +148,33 @@ Other events: `cta_click` (every `data-track` element), `tab_select`, `builder_c
 | WCAG AA on main flows | ✅ Lighthouse accessibility 100; keyboard tabs, focus states, reduced motion |
 | Lighthouse mobile > 85 | ✅ Performance 97 · Accessibility 100 · Best practices 100 · SEO 100 (local) |
 | Main load < 3 s on a reasonable mobile connection | ✅ LCP 2.1 s (Lighthouse simulated mobile throttling) |
+
+## 7. Demo request payload (HR OS landing, `assets/js/landing.js`)
+`{ type: "demo_request", intent: "demo"|"specialist", lead: { name, email, company, role, employees, city, phone, plan }, consents, source: { utm, referrer, cta, page }, meta }`.
+POSTed to `TX_CONFIG.endpoint`; with no endpoint it is kept in localStorage `tx_demo_outbox` (demo mode).
+Before publishing, confirm the 90-day guarantee commercially and legally.
+
+## 8. Discovery form — Master Onboarding & Discovery System™ (`diagnostico.html`, `assets/js/diagnostico.js`)
+
+13 steps (intro → S1–S10 → final question → result). Draft saved in `localStorage` (`tx_dx_draft`, without consent) so the visitor can resume.
+
+**Payload** (`POST TX_CONFIG.endpoint`, or `tx_demo_outbox` in demo mode):
+`{ type: "discovery", answers{…}, crm{ lead_score, icp_fit, urgency, contract_potential, close_probability, mrr_est, arr_est, breakdown, model }, consents, source{utm, referrer, page}, meta{ form_version: "DX-2026.12-v1", completion_ms, … } }`
+
+**Client scoring dx-v1 (0–100) — priority aid only, NOT a probability. The backend MUST recompute.**
+| Block | Max | Inputs |
+|---|---|---|
+| Size | 25 | employees band (1-10 → 4 … 501+ → 25) |
+| Pain | 20 | challenges ×1.5 (cap 6), admin hours ×2, payroll errors +3 |
+| Authority | 15 | Sim 15 · Participo 9 · Não 3 |
+| Urgency | 15 | Imediato 15 · 30d 13 · 90d 9 · 6m 5 · a avaliar 2 |
+| Budget | 15 | approved 9/5/1 + investment band 0–6 |
+| Maturity gap | 10 | (10 − digital)×0.6 + "Não" answers ×0.8 + no dashboards +1 |
+
+- ICP fit: ≥70 High · ≥45 Medium · else Low. Urgency: Alta/Média/Baixa from timeline.
+- Close probability: Quente (urgency ≥13 and budget ≥9, or score ≥75) · Morna · Fria.
+- Contract potential: Government (Governo/ONG, ≥251) · Enterprise (≥251 or ≥6 branches) · Professional (≥26) · Starter.
+- MRR/ARR: employees band midpoint × `TX_CONFIG.pricing[tier]`; **null until pricing is set** (no invented numbers).
+- The user never sees the score: the result screen shows only a qualitative band, with honest copy per band (High "Excelente notícia… forte alinhamento"; Medium "Bom potencial"; Low "vamos analisar e indicar o melhor caminho").
+
+**Final question (internal note):** "Imagine que daqui a 12 meses o seu RH continua exactamente igual…" makes the prospect picture the cost of inaction before booking; use the answer to open the demo call.
