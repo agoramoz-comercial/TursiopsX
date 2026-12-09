@@ -17,4 +17,5 @@
 - Essential package spec: `docs/essential/` (PRD onboarding, states, RBAC, data model, security, privacy). Clickable prototype with synthetic data: `essential.html` + `assets/js/essential.js` + `assets/css/essential.css`.
 - Real payroll API in `app/` (migration 013, `app/src/payroll/engine.ts`, `app/src/http/routes/payroll.ts`); screens in `app/web/js/views/payroll.js` (Empresa → Payroll; Eu → Os meus recibos).
 - Professional demo (synthetic): `professional.html` + `assets/js/professional.js` + `assets/js/payroll-engine.js` (pure INSS/IRPS engine, CIRPS art. 65-A table, to validate with an accountant) + `assets/css/professional.css`.
+- The 3 demos share the app look via `assets/css/demo-app.css` (loaded last; paper, ink rail, signal green), same as `app/web/css/app.css`.
 - Enterprise demo (synthetic): `enterprise.html` + `assets/js/enterprise.js` + `assets/css/enterprise.css` (multi-company, BI, API keys/webhooks, rule-based "AI" insights labelled as simulated, integrations, account manager). E2E tests in `tests/site/`, run by `.github/workflows/site-ci.yml`.

@@ -112,9 +112,9 @@
   function barChart(rows) { // rows: [[label, value]]
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) * 1.15, w = 560, h = 220, bw = w / rows.length;
     return '<svg class="pr-chart" viewBox="0 0 ' + w + ' ' + (h + 30) + '" role="img" aria-label="Custo total da massa salarial por mês">' +
-      '<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff3ff" stop-opacity=".95"/><stop offset="1" stop-color="#2f5bff" stop-opacity=".45"/></linearGradient>' +
-      '<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d79bff" stop-opacity=".95"/><stop offset="1" stop-color="#a62beb" stop-opacity=".5"/></linearGradient>' +
-      '<linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+      '<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#141414"/></linearGradient>' +
+      '<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00ff00"/><stop offset="1" stop-color="#00c800"/></linearGradient>' +
+      '<linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
       [0.25, 0.5, 0.75, 1].map(function (f) { return '<line x1="0" x2="' + w + '" y1="' + (h - h * f) + '" y2="' + (h - h * f) + '" stroke="rgba(255,255,255,.08)"/>'; }).join('') +
       rows.map(function (r, i) {
         var bh = h * r[1] / max, x = i * bw + bw * 0.2, cur = i === rows.length - 1;
@@ -122,7 +122,7 @@
           '<text x="' + (x + bw * 0.3) + '" y="' + (h - bh - 8) + '" text-anchor="middle" class="pr-t">' + Math.round(r[1] / 1e3) + 'k</text><text x="' + (x + bw * 0.3) + '" y="' + (h + 20) + '" text-anchor="middle" class="pr-l">' + r[0] + '</text>';
       }).join('') + '</svg>';
   }
-  var COLORS = ['#3be8ff', '#a62beb', '#ff4fd8', '#39ff88', '#ffc845', '#2f5bff'];
+  var COLORS = ['#141414', '#00c800', '#2266ec', '#ec6a3c', '#8a8a8a', '#f9609f'];
   function donut(parts) { // [[label, value]]
     var tot = parts.reduce(function (a, p) { return a + p[1]; }, 0), c = 2 * Math.PI * 70, off = 0;
     return '<div class="pr-donut"><svg viewBox="0 0 180 180" role="img" aria-label="Custo por unidade"><circle cx="90" cy="90" r="70" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="22"/>' +
