@@ -22,7 +22,7 @@ Por isso o TursiopsX **não tem integração automática com o LinkedIn** e não
 | Nível | O que existe | Estado |
 |---|---|---|
 | **N1 — Partilha + link** | Cada vaga aberta tem uma página pública em `/carreiras/<empresa>/<vaga>`. O botão "Publicar no LinkedIn" abre a partilha do LinkedIn com o link `?src=linkedin`. O mesmo link serve na vaga gratuita do LinkedIn ("candidatar no site da empresa"), no WhatsApp e no email. Cada candidatura guarda a origem, e o RH vê as candidaturas por origem. | ✅ E6 |
-| **N2 — Importação assistida** | Importação de candidatos a partir de um CSV exportado pelo cliente (`POST /v1/jobs/:id/candidate-imports`). Leitura do PDF de perfil do LinkedIn: E7. **Sem scraping**, porque viola os termos do LinkedIn. | ✅ CSV · ⏳ PDF |
+| **N2 — Importação assistida** | Importação de candidatos a partir de um CSV exportado pelo cliente (`POST /v1/jobs/:id/candidate-imports`). O candidato pode anexar o PDF "Guardar em PDF" do seu perfil LinkedIn (secção 9). **Sem scraping**, porque viola os termos do LinkedIn. | ✅ CSV · ✅ PDF (E7) |
 | **N3 — Parceria oficial** | Candidatura ao Apply Connect quando houver clientes com licença Recruiter. | Opção futura, não é funcionalidade |
 
 ## 3. Mapa de ecrãs (web `app/`)
@@ -98,9 +98,20 @@ Detalhe em `04-STATE-MACHINES.md`. Resumo:
   - `scripts/e2e/ui-smoke.ts`, secções 8–10
 
 ## 8. Limitações conhecidas
-- **LinkedIn:** a integração é partilha mais link (N1). A importação a partir do PDF do perfil fica para a E7.
+- **LinkedIn:** a integração é partilha mais link (N1), CSV e PDF do perfil (N2). A leitura do PDF foi validada com PDFs sintéticos que imitam o layout do LinkedIn; falta validar com exportações reais.
 - **Email:** os emails ao candidato saem pelo `logSender` e ainda não são enviados.
 - **Sinal de retaliação:** dá a contagem de casos por supervisor, mas o ecrã ainda não mostra o nome do supervisor.
 - **Escalas:** a escala é única (1–5) para toda a organização. Pesos por critério ficam para depois.
 - **Teste no browser:** pára depois da avaliação da supervisora. A calibração e a contestação estão cobertas pelos testes de API.
 - **Validação jurídica:** a retenção de candidatos, a avaliação e contestação e os sinais de viés precisam de validação por jurista antes do piloto.
+
+## 9. E7 · PDF do perfil LinkedIn
+1. Na página pública, o candidato pode anexar o PDF do perfil (LinkedIn → Mais → Guardar em PDF), além do CV. É opcional e só aceita PDF até 5 MB.
+2. O PDF passa pelo mesmo pipeline dos documentos (quarentena, assinatura, antivírus). Se for o mesmo ficheiro que o CV, é reutilizado.
+3. O servidor lê o texto do PDF (`src/recruiting/pdf-text.ts`, sem bibliotecas externas e com limites de tamanho, descompressão e tempo) e organiza-o (`src/recruiting/linkedin.ts`): nome, título, localização, resumo, experiência, formação, competências, línguas e URL do perfil. Reconhece secções em português e inglês.
+4. Se o formato não for reconhecido, o PDF fica só como anexo (`UNRECOGNIZED`).
+5. O RH vê o resumo marcado "por confirmar", pode corrigi-lo e confirma (`PUT /v1/applications/:id/linkedin`, `job.manage`). A confirmação fica no histórico e na auditoria.
+6. **Sem pontuação nem ordenação automática:** o resumo não entra no scorecard.
+7. A eliminação do candidato (pedido ou prazo) apaga também o PDF e o resumo.
+
+**Limitações:** validado com PDFs sintéticos; o layout real do LinkedIn pode mudar e a leitura pode falhar sem aviso, daí a confirmação obrigatória. O resumo não pré-preenche a ficha de colaborador, porque a ficha não tem campos de experiência ou formação.

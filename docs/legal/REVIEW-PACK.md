@@ -58,6 +58,8 @@ Alojamento e base de dados, armazenamento de objectos, envio de email e gestão 
     - Que informação deve ser dada ao trabalhador sobre isso?
     - Bloquear a cessação no sistema até a passagem estar concluída cria algum risco, sabendo que não impede a cessação legal e apenas atrasa o registo?
 
+15. **Perfil LinkedIn em PDF (E7):** o candidato envia o PDF e o sistema organiza o texto para o RH confirmar. O consentimento da candidatura cobre este tratamento? Há alguma objecção a guardar o resumo extraído pelo mesmo prazo que o CV?
+
 ## 5. Modelos em rascunho
 
 ### 5.1 Termos do piloto — RASCUNHO — não usar sem revisão de jurista moçambicano

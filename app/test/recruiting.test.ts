@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Db } from '../src/db.js';
 import { adminWithMfa, Client, dropDb, freshDb, loginWithMfa, makeApp, PASS } from './setup.js';
 import { eraseCandidatesJob } from '../src/jobs/expiry.js';
+import { linkedinLines, makePdf } from './fixtures/pdf.js';
 
 let db: Db, app: FastifyInstance, dbName: string, adminUrl: string;
 let A: Awaited<ReturnType<typeof adminWithMfa>>, B: Awaited<ReturnType<typeof adminWithMfa>>;
@@ -212,6 +213,52 @@ describe('E6-A retenção e importação', () => {
     const items = (await hr.req('GET', `/v1/jobs/${jobId}/applications`)).body.items;
     expect(items.find((x: { fullName: string }) => x.fullName === 'Rita Cossa').source).toBe('whatsapp');
   }, 10_000);
+
+  it('E7: PDF do perfil LinkedIn — anexo, leitura, confirmação pelo RH, eliminação', async () => {
+    const f = await form();
+    await new Promise((r) => setTimeout(r, 3100));
+    const r = await apply({ ...f, fullName: 'Ana Sintética Exemplo', email: 'ana.li@x.example', consent: true }, '10.0.0.20');
+    expect(r.status).toBe(202); expect(r.body.linkedinUploadToken).toBeTruthy();
+    const LI = makePdf(linkedinLines('pt'), { compress: true, cmap: true });
+    const up = (tok: string, body: Buffer, name: string) => anon.req('POST', `/v1/public/uploads/${tok}`, body, { headers: { 'x-file-name': name, 'x-forwarded-for': '10.0.0.20' } });
+    expect((await up(r.body.linkedinUploadToken, LI, 'perfil.docx')).status).toBe(422); // só PDF
+    expect((await up(r.body.linkedinUploadToken, LI, 'Profile.pdf')).status).toBe(202);
+    expect((await up(r.body.linkedinUploadToken, LI, 'Profile.pdf')).status).toBe(409);
+    expect((await up(r.body.uploadToken, LI, 'cv.pdf')).status).toBe(202); // mesmo PDF como CV: reutilizado, não é "duplicado"
+    const items = (await hr.req('GET', `/v1/jobs/${jobId}/applications`)).body.items;
+    const it1 = items.find((x: { fullName: string }) => x.fullName === 'Ana Sintética Exemplo');
+    expect(it1.linkedin).toBe('parsed'); expect(it1.hasCv).toBe(true);
+    let a = (await hr.req('GET', `/v1/applications/${it1.id}`)).body;
+    expect(a.linkedin.status).toBe('PARSED'); expect(a.linkedin.confirmedAt).toBeNull();
+    expect(a.linkedin.profile.experience).toHaveLength(3); expect(a.linkedin.profile.education[0].school).toBe('Universidade Sintética');
+    expect(await owner((c) => c.query('select count(distinct d.id)::int n from application a join document d on d.id in (a.cv_document_id, a.linkedin_document_id) where a.id = $1', [it1.id])).then((x) => x.rows[0].n)).toBe(1);
+    // confirmar: sem permissão 403; versão antiga 409; RH corrige e confirma
+    const fixed = { ...a.linkedin.profile, headline: 'Técnica de Contabilidade' };
+    expect((await col.req('PUT', `/v1/applications/${it1.id}/linkedin`, { profile: fixed, version: a.version })).status).toBe(403);
+    expect((await hr.req('PUT', `/v1/applications/${it1.id}/linkedin`, { profile: { ...fixed, extra: 1 }, version: a.version })).status).toBe(400);
+    expect((await hr.req('PUT', `/v1/applications/${it1.id}/linkedin`, { profile: fixed, version: a.version - 1 })).status).toBe(409);
+    expect((await hr.req('PUT', `/v1/applications/${it1.id}/linkedin`, { profile: fixed, version: a.version })).status).toBe(200);
+    a = (await hr.req('GET', `/v1/applications/${it1.id}`)).body;
+    expect(a.linkedin.confirmedAt).toBeTruthy(); expect(a.linkedin.confirmedBy).toBeTruthy(); expect(a.linkedin.profile.headline).toBe('Técnica de Contabilidade');
+    expect(a.events.some((e: { note: string }) => /confirmado/.test(e.note ?? ''))).toBe(true);
+    const l = await hr.req('POST', `/v1/applications/${it1.id}/linkedin-link`);
+    expect(l.status).toBe(200); expect((await anon.req('GET', l.body.url)).headers['content-type']).toBe('application/pdf');
+    expect((await B.c.req('POST', `/v1/applications/${it1.id}/linkedin-link`)).status).toBe(404);
+
+    // PDF que não é do LinkedIn: fica como anexo, sem resumo
+    const f2 = await form();
+    await new Promise((res) => setTimeout(res, 3100));
+    const r2 = await apply({ ...f2, fullName: 'Bento Sintético', email: 'bento.li@x.example', consent: true }, '10.0.0.21');
+    expect((await up(r2.body.linkedinUploadToken, makePdf([{ text: 'Curriculum de Bento', size: 18 }, { text: 'Experiência variada', size: 11 }]), 'b.pdf')).status).toBe(202);
+    const b = (await hr.req('GET', `/v1/applications/${(await hr.req('GET', `/v1/jobs/${jobId}/applications`)).body.items.find((x: { fullName: string }) => x.fullName === 'Bento Sintético').id}`)).body;
+    expect(b.linkedin).toMatchObject({ status: 'UNRECOGNIZED', profile: null });
+    expect((await hr.req('PUT', `/v1/applications/${b.id}/linkedin`, { profile: fixed, version: b.version })).status).toBe(409);
+
+    // eliminação do candidato apaga também o PDF do LinkedIn
+    for (const x of [a, b]) expect((await hr.req('POST', `/v1/applications/${x.id}/stage`, { to: 'REJECTED', reason: 'Teste E7', version: (await hr.req('GET', `/v1/applications/${x.id}`)).body.version })).status).toBe(200);
+    await owner((c) => c.query("update candidate set erase_after = current_date - 1 where email in ('ana.li@x.example','bento.li@x.example')"));
+    expect((await eraseCandidatesJob(db)).documents).toBe(2);
+  }, 20_000);
 
   it('vaga fechada sai da página pública', async () => {
     expect((await hr.req('POST', `/v1/jobs/${jobId}/close`)).body.status).toBe('CLOSED');

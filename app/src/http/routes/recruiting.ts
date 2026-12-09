@@ -1,6 +1,9 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { pdfLines } from '../../recruiting/pdf-text.js';
+import { parseLinkedIn, ProfileIn } from '../../recruiting/linkedin.js';
 import type { AppOptions } from '../app.js';
 import type { Tx } from '../../db.js';
 import { withoutTenant, withTenant } from '../../db.js';
@@ -100,7 +103,8 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
   async function applicationOr404(tx: Tx, req: FastifyRequest, p: Principal, raw: string, forUpdate = false) {
     const id = uuid.safeParse(raw); if (!id.success) throw notFound();
     const a = (await tx.query(
-      `select a.*, c.full_name, c.email, c.phone, c.consent_at, c.erase_after::text erase_after, j.title job_title, j.criteria, j.questions, j.hiring_manager_employee_id, j.org_unit_id, j.contract_type
+      `select a.*, c.full_name, c.email, c.phone, c.consent_at, c.erase_after::text erase_after, j.title job_title, j.criteria, j.questions, j.hiring_manager_employee_id, j.org_unit_id, j.contract_type,
+              (select full_name from app_user where id = a.linkedin_confirmed_by) linkedin_confirmer
          from application a join candidate c on c.id = a.candidate_id join job_opening j on j.id = a.job_id where a.id = $1${forUpdate ? ' for update of a' : ''}`, [id.data])).rows[0];
     if (!a) { await crossTenant(req, p, 'application', id.data, ''); throw notFound(); }
     if (!canSeeJob(await access(tx, p), a)) throw notFound();
@@ -234,14 +238,14 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
   secured(app, db, 'GET', '/v1/jobs/:id/applications', { auth: 'session', permission: 'candidate.read' }, async ({ req, p, tx }) => {
     const j = await jobOr404(tx, req, p, (req.params as { id: string }).id);
     const rows = (await tx.query(
-      `select a.id, a.stage, a.source, a.created_at, a.version, a.cv_document_id is not null has_cv, c.full_name,
+      `select a.id, a.stage, a.source, a.created_at, a.version, a.cv_document_id is not null has_cv, a.linkedin_status li, a.linkedin_confirmed_at is not null li_ok, c.full_name,
               (select count(*)::int from scorecard s where s.application_id = a.id) scorecards,
               (select round(avg(s.weighted), 2)::float from scorecard s where s.application_id = a.id) avg_score,
               exists (select 1 from scorecard s where s.application_id = a.id and s.reviewer_id = $2) scored_by_me
          from application a join candidate c on c.id = a.candidate_id where a.job_id = $1 order by a.created_at desc limit 1000`, [j.id, p.userId])).rows;
     // avaliação independente: a média dos outros só aparece a quem já avaliou (ou ao RH)
     const all = p.grants.has('job.manage');
-    return { items: rows.map((r) => ({ id: r.id, fullName: r.full_name, stage: r.stage, source: r.source, hasCv: r.has_cv, createdAt: r.created_at, version: r.version,
+    return { items: rows.map((r) => ({ id: r.id, fullName: r.full_name, stage: r.stage, source: r.source, hasCv: r.has_cv, linkedin: r.li ? (r.li_ok ? 'confirmed' : r.li === 'PARSED' ? 'parsed' : 'attached') : null, createdAt: r.created_at, version: r.version,
       scorecards: r.scorecards, scoredByMe: r.scored_by_me, avgScore: all || r.scored_by_me ? r.avg_score : null })) };
   });
 
@@ -259,7 +263,9 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
       id: a.id, jobId: a.job_id, jobTitle: a.job_title, stage: a.stage, source: a.source, version: a.version, createdAt: a.created_at,
       candidate: { id: a.candidate_id, fullName: a.full_name, email: a.email, phone: a.phone, consentAt: a.consent_at, eraseAfter: a.erase_after },
       answers: (a.questions as { key: string; label: string }[]).map((q) => ({ key: q.key, label: q.label, answer: a.answers[q.key] ?? '' })),
-      hasCv: !!a.cv_document_id, rejectionReason: a.rejection_reason, hiredEmployeeId: a.hired_employee_id,
+      hasCv: !!a.cv_document_id,
+      linkedin: a.linkedin_document_id ? { status: a.linkedin_status, profile: a.linkedin_profile, confirmedAt: a.linkedin_confirmed_at, confirmedBy: a.linkedin_confirmer ?? null } : null,
+      rejectionReason: a.rejection_reason, hiredEmployeeId: a.hired_employee_id,
       criteria: a.criteria, allowed: STAGE_TRANSITIONS[a.stage as Stage],
       events: events.map((e) => ({ kind: e.kind, from: e.from_stage, to: e.to_stage, note: e.note, at: e.created_at, actor: e.actor ?? 'Candidato' })),
       myScorecard: mine && { scores: mine.scores, recommendation: mine.recommendation, weighted: mine.weighted },
@@ -307,6 +313,29 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
     await event(tx, p.tenantId, a.id, 'scorecard', p.userId, { note: `Scorecard: ${w.toFixed(2)} / 5 (${b.recommendation})` });
     await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'application.scored', resourceType: 'application', resourceId: a.id, diff: { weighted: w, recommendation: b.recommendation }, ...ctx(req) });
     return { weighted: w, recommendation: b.recommendation };
+  });
+
+  /** E7: o RH revê o resumo extraído do PDF do LinkedIn (pode corrigir) e confirma. Nada é pontuado automaticamente. */
+  secured(app, db, 'PUT', '/v1/applications/:id/linkedin', { auth: 'session', permission: 'job.manage' }, async ({ req, p, tx }) => {
+    const a = await applicationOr404(tx, req, p, (req.params as { id: string }).id, true);
+    const b = z.object({ profile: ProfileIn, version: z.number().int() }).strict().parse(req.body);
+    if (b.version !== a.version) throw conflict('stale', 'A candidatura foi alterada por outra pessoa. Recarregue.');
+    if (a.linkedin_status !== 'PARSED') throw conflict('linkedin_not_parsed', 'Não há resumo do LinkedIn para confirmar.');
+    const r = (await tx.query(
+      'update application set linkedin_profile = $2, linkedin_confirmed_at = now(), linkedin_confirmed_by = $3, version = version + 1 where id = $1 returning version',
+      [a.id, JSON.stringify(b.profile), p.userId])).rows[0];
+    await event(tx, p.tenantId, a.id, 'linkedin', p.userId, { note: 'Resumo do LinkedIn confirmado' });
+    await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'application.linkedin_confirmed', resourceType: 'application', resourceId: a.id, ...ctx(req) });
+    return { version: r.version };
+  });
+
+  secured(app, db, 'POST', '/v1/applications/:id/linkedin-link', { auth: 'session', permission: 'candidate.read' }, async ({ req, p, tx }) => {
+    const a = await applicationOr404(tx, req, p, (req.params as { id: string }).id);
+    if (!a.linkedin_document_id) throw notFound();
+    const d = (await tx.query('select status from document where id = $1', [a.linkedin_document_id])).rows[0];
+    if (d?.status !== 'AVAILABLE') throw conflict('not_available', 'O PDF não está disponível.');
+    await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'application.linkedin_link_issued', resourceType: 'application', resourceId: a.id, ...ctx(req) });
+    return { url: `/v1/files/${fileLinks.sign({ d: a.linkedin_document_id, t: p.tenantId, u: p.userId, disp: 'attachment' })}`, expiresInSeconds: fileLinks.ttlMs / 1000 };
   });
 
   secured(app, db, 'POST', '/v1/applications/:id/cv-link', { auth: 'session', permission: 'candidate.read' }, async ({ req, p, tx }) => {
@@ -442,7 +471,7 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
   });
 
   /** Resposta idêntica para envio novo, repetido ou suspeito (sem enumeração de candidatos). */
-  const RECEIVED = (uploadToken: string) => ({ status: 'received', message: 'Candidatura recebida. Obrigado! Se o seu perfil avançar, a organização contacta-o(a) pelos dados indicados.', uploadToken });
+  const RECEIVED = (uploadToken: string, linkedinUploadToken: string) => ({ status: 'received', message: 'Candidatura recebida. Obrigado! Se o seu perfil avançar, a organização contacta-o(a) pelos dados indicados.', uploadToken, linkedinUploadToken });
   const decoy = () => uploadTokens.sign({ d: '00000000-0000-0000-0000-000000000000', t: '00000000-0000-0000-0000-000000000000', u: 'decoy', disp: 'attachment' });
 
   app.post('/v1/public/jobs/:tenantSlug/:jobSlug/apply', pub, async (req, reply) => {
@@ -456,7 +485,7 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
     // honeypot preenchido ou envio em menos de 3 s: robô provável — mesma resposta, nada gravado
     if (b.website || Date.now() - issuedAt < MIN_FILL_MS) {
       await securityEvent(db, 'security.apply_bot_suspected', { reason: b.website ? 'honeypot' : 'too_fast' }, { tenantId: t, userId: null, ...ctx(req) });
-      return reply.code(202).send(RECEIVED(decoy()));
+      return reply.code(202).send(RECEIVED(decoy(), decoy()));
     }
     const out = await withTenant(db, t, async (tx) => {
       const j = (await tx.query(`select id, questions from job_opening where id = $1 and slug = $2 and ${openJobWhere}`, [f.d, jobSlug])).rows[0];
@@ -476,7 +505,7 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
       await audit(tx, { tenantId: t, actorId: null, action: 'application.received', resourceType: 'application', resourceId: ins.id, diff: { jobId: j.id, source: sourceOf(b.src) }, ...ctx(req) });
       return ins.id as string;
     });
-    return reply.code(202).send(RECEIVED(out ? uploadTokens.sign({ d: out, t, u: 'cv', disp: 'attachment' }) : decoy()));
+    return reply.code(202).send(out ? RECEIVED(uploadTokens.sign({ d: out, t, u: 'cv', disp: 'attachment' }), uploadTokens.sign({ d: out, t, u: 'linkedin', disp: 'attachment' })) : RECEIVED(decoy(), decoy()));
   });
 
   /** Envio do CV (passo 2): corpo binário, ≤ 5 MB, mesmo pipeline dos documentos (quarentena, assinatura, antivírus). */
@@ -484,20 +513,35 @@ export function recruitingRoutes(app: FastifyInstance, o: AppOptions) {
     limitOr429(uploadLimit, req.ip);
     const c = uploadTokens.verify((req.params as { token: string }).token);
     if (!c) throw new HttpError(400, 'upload_expired', 'O prazo para enviar o CV terminou. Envie a candidatura de novo.');
-    if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw new HttpError(400, 'file_required', 'Envie o ficheiro do CV (PDF ou DOCX).');
-    const fileName = String(req.headers['x-file-name'] ?? 'cv.pdf').slice(0, 120);
-    if (!/\.(pdf|docx)$/i.test(fileName)) throw new HttpError(422, 'file_rejected', 'Aceitamos apenas CV em PDF ou DOCX.');
+    const isLi = c.u === 'linkedin';
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw new HttpError(400, 'file_required', isLi ? 'Envie o PDF do perfil LinkedIn.' : 'Envie o ficheiro do CV (PDF ou DOCX).');
+    const fileName = String(req.headers['x-file-name'] ?? (isLi ? 'perfil-linkedin.pdf' : 'cv.pdf')).slice(0, 120);
+    if (isLi ? !/\.pdf$/i.test(fileName) : !/\.(pdf|docx)$/i.test(fileName)) throw new HttpError(422, 'file_rejected', isLi ? 'O perfil LinkedIn tem de ser o PDF exportado do LinkedIn.' : 'Aceitamos apenas CV em PDF ou DOCX.');
     if (c.u === 'decoy') return reply.code(202).send({ status: 'received' });
+    const data = req.body as Buffer;
     const r = await withTenant(db, c.t, async (tx) => {
-      const a = (await tx.query('select id, candidate_id, cv_document_id from application where id = $1 for update', [c.d])).rows[0];
+      const a = (await tx.query('select id, candidate_id, cv_document_id, linkedin_document_id from application where id = $1 for update', [c.d])).rows[0];
       if (!a) throw notFound();
-      if (a.cv_document_id) throw conflict('cv_already_sent', 'O CV desta candidatura já foi recebido.');
-      const res = await ingest(tx, store, scanners, { tenantId: c.t, employeeId: null, categoryId: await cvCategoryId(tx, c.t), fileName, data: req.body as Buffer, expiresOn: null, published: false, uploadedBy: a.candidate_id });
+      if (isLi ? a.linkedin_document_id : a.cv_document_id) throw conflict(isLi ? 'linkedin_already_sent' : 'cv_already_sent', isLi ? 'O perfil LinkedIn desta candidatura já foi recebido.' : 'O CV desta candidatura já foi recebido.');
+      // o mesmo PDF como CV e perfil: reutiliza o documento (o pipeline recusaria o duplicado)
+      const sha = createHash('sha256').update(data).digest('hex');
+      const other = isLi ? a.cv_document_id : a.linkedin_document_id;
+      const same = other ? (await tx.query("select id from document where id = $1 and sha256 = $2 and status = 'AVAILABLE'", [other, sha])).rows[0] : null;
+      const res: { id: string; status: string; reason?: string; sha256?: string } = same ? { id: same.id, status: 'AVAILABLE', sha256: sha }
+        : await ingest(tx, store, scanners, { tenantId: c.t, employeeId: null, categoryId: await cvCategoryId(tx, c.t), fileName, data, expiresOn: null, published: false, uploadedBy: a.candidate_id });
       if (res.status === 'AVAILABLE') {
-        await tx.query('update application set cv_document_id = $2 where id = $1', [a.id, res.id]);
-        await event(tx, c.t, a.id, 'cv', null, { note: 'CV recebido' });
+        if (isLi) {
+          const lines = pdfLines(data), profile = lines ? parseLinkedIn(lines) : null;
+          await tx.query('update application set linkedin_document_id = $2, linkedin_status = $3, linkedin_profile = $4 where id = $1',
+            [a.id, res.id, profile ? 'PARSED' : 'UNRECOGNIZED', profile ? JSON.stringify(profile) : null]);
+          await event(tx, c.t, a.id, 'linkedin', null, { note: profile ? 'Perfil LinkedIn recebido e lido (por confirmar pelo RH)' : 'Perfil LinkedIn recebido (formato não reconhecido; fica como anexo)' });
+        } else {
+          await tx.query('update application set cv_document_id = $2 where id = $1', [a.id, res.id]);
+          await event(tx, c.t, a.id, 'cv', null, { note: 'CV recebido' });
+        }
       }
-      await audit(tx, { tenantId: c.t, actorId: null, action: res.status === 'AVAILABLE' ? 'application.cv_received' : 'application.cv_rejected', resourceType: 'application', resourceId: a.id, diff: res.status === 'AVAILABLE' ? { sha256: res.sha256 } : { reason: res.reason }, ...ctx(req) });
+      const what = isLi ? 'linkedin' : 'cv';
+      await audit(tx, { tenantId: c.t, actorId: null, action: res.status === 'AVAILABLE' ? `application.${what}_received` : `application.${what}_rejected`, resourceType: 'application', resourceId: a.id, diff: res.status === 'AVAILABLE' ? { sha256: res.sha256 } : { reason: res.reason }, ...ctx(req) });
       return res;
     });
     if (r.status !== 'AVAILABLE') return reply.code(422).send({ error: 'file_rejected', message: r.reason });

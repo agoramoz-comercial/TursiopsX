@@ -31,6 +31,7 @@ async function jobPage() {
   const d = await call('GET', `/v1/public/jobs/${encodeURIComponent(org)}/${encodeURIComponent(job)}`);
   document.title = `${d.title} · ${d.organization}`;
   const cvInput = h('input', { type: 'file', name: 'cv', accept: '.pdf,.docx,application/pdf' });
+  const liInput = h('input', { type: 'file', name: 'linkedin', accept: '.pdf,application/pdf' });
   const form = h('form.form.card', { novalidate: true },
     h('h2', 'Candidatar'),
     field('Nome completo', input('fullName', { required: true, autocomplete: 'name', maxlength: 160 })),
@@ -38,7 +39,8 @@ async function jobPage() {
       field('Email', input('email', { type: 'email', required: true, autocomplete: 'email' })),
       field('Telefone (opcional)', input('phone', { type: 'tel', autocomplete: 'tel', placeholder: '+258 84 123 4567' }))),
     d.questions.map((q) => field(q.label, h('textarea', { name: 'q_' + q.key, maxlength: 1000, rows: 3 }))),
-    field('CV (PDF ou DOCX, até 5 MB)', cvInput, 'Pode exportar o seu perfil do LinkedIn em PDF: Perfil → Mais → Guardar em PDF.'),
+    field('CV (PDF ou DOCX, até 5 MB)', cvInput),
+    field('Perfil LinkedIn em PDF (opcional, até 5 MB)', liInput, 'No LinkedIn: o seu perfil → Mais (ou Recursos) → Guardar em PDF. Organizamos o texto para o RH ler mais depressa; quem decide são pessoas.'),
     h('div.hp', { 'aria-hidden': 'true' }, h('label', 'Website', h('input', { name: 'website', tabindex: '-1', autocomplete: 'off' }))),
     h('label.check', h('input', { type: 'checkbox', name: 'consent', required: true }), h('span', d.consentText)),
     h('p.status.small', { role: 'status', 'aria-live': 'polite' }),
@@ -52,6 +54,8 @@ async function jobPage() {
     if (!form.querySelector('[name=consent]').checked) return (status.textContent = 'Para se candidatar, aceite o tratamento dos dados.');
     const file = cvInput.files[0];
     if (file && (file.size > d.cv.maxBytes || !/\.(pdf|docx)$/i.test(file.name))) return (status.textContent = 'O CV deve ser PDF ou DOCX, até 5 MB.');
+    const li = liInput.files[0];
+    if (li && (li.size > d.cv.maxBytes || !/\.pdf$/i.test(li.name))) return (status.textContent = 'O perfil LinkedIn deve ser o PDF exportado do LinkedIn, até 5 MB.');
     btn.disabled = true; status.textContent = 'A enviar…';
     try {
       const answers = Object.fromEntries(d.questions.map((q) => [q.key, v('q_' + q.key)]).filter(([, x]) => x));
@@ -59,6 +63,7 @@ async function jobPage() {
         formToken: d.formToken, fullName: v('fullName'), email: v('email'), phone: v('phone').replace(/[\s-]/g, ''), answers, consent: true, src, website: v('website') || undefined,
       });
       if (file) { status.textContent = 'A enviar o CV…'; try { await call('POST', `/v1/public/uploads/${r.uploadToken}`, file, { 'x-file-name': file.name }); } catch (e) { toast('A candidatura foi recebida, mas o CV não: ' + e.message, true); } }
+      if (li) { status.textContent = 'A enviar o perfil LinkedIn…'; try { await call('POST', `/v1/public/uploads/${r.linkedinUploadToken}`, li, { 'x-file-name': li.name }); } catch (e) { toast('A candidatura foi recebida, mas o perfil LinkedIn não: ' + e.message, true); } }
       clear(form, h('h2', 'Obrigado!'), h('p', r.message));
     } catch (e) {
       btn.disabled = false;
