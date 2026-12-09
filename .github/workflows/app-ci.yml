@@ -38,7 +38,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq age
           mkdir -p "$RUNNER_TEMP/pg16"
           for b in pg_dump pg_restore psql; do
-            printf '#!/bin/sh\nexec docker run --rm --network host -v /tmp:/tmp -v "$RUNNER_TEMP":"$RUNNER_TEMP" postgres:16 %s "$@"\n' "$b" > "$RUNNER_TEMP/pg16/$b"
+            printf '#!/bin/sh\nexec docker run --rm --user "$(id -u):$(id -g)" --network host -v /tmp:/tmp -v "$RUNNER_TEMP":"$RUNNER_TEMP" postgres:16 %s "$@"\n' "$b" > "$RUNNER_TEMP/pg16/$b"
             chmod +x "$RUNNER_TEMP/pg16/$b"
           done
           echo "$RUNNER_TEMP/pg16" >> "$GITHUB_PATH"
