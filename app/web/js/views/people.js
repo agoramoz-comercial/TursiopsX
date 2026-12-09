@@ -51,6 +51,7 @@ async function detail(el, ctx, id) {
     row('Email profissional', e.workEmail), row('Telefone', e.phone), row('Admissão', fmtDate(e.hireDate)),
     row('Chefia', e.current?.manager), row('Tipo de contrato', e.current?.contractType),
     typeof e.sensitive === 'object' ? row('NUIT', e.sensitive.nuit || 'não registado') : null));
+  if (ctx.can('employee.manage') && ['ACTIVE', 'SUSPENDED', 'TERMINATION_PENDING'].includes(e.status)) el.append(exitCard(e, ctx));
   if (e.completeness && e.completeness.missing?.length) el.append(h('div.notice', 'Ficha incompleta: falta ', e.completeness.missing.map((k) => MISSING[k] || k).join(', '), ` (${e.completeness.percent}% completa).`));
   if (bal) el.append(rule('Férias ' + bal.cycle, '02'), h('div.grid',
     h('div.card', h('p.small.muted', 'Disponíveis'), h('p.stat', bal.available)),
@@ -122,4 +123,26 @@ async function importView(el, ctx) {
       h('div.row', confirm)));
   }); });
   el.append(h('div.card', form), report);
+}
+
+/** Saída: cessação pendente abre a passagem de testemunho; cessado só depois de concluída (ou excepção do RH). */
+function exitCard(e, ctx) {
+  const reload = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+  const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const opts = e.status === 'TERMINATION_PENDING' ? [['TERMINATED', 'Cessado (concluir saída)'], ['ACTIVE', 'Anular saída (volta a Activo)']] : [['TERMINATION_PENDING', 'Cessação pendente (abre passagem)'], ['TERMINATED', 'Cessado (saída imediata)']];
+  const f = h('form.form', { novalidate: true },
+    h('div.cols-3',
+      field('Mudar para', h('select', { name: 'to' }, opts.map(([v, l]) => h('option', { value: v }, l)))),
+      field('Data de saída', input('effectiveDate', { type: 'date', value: e.status === 'TERMINATION_PENDING' ? todayIso() : tomorrow })),
+      field('Motivo', input('reason', { required: true, maxlength: 300 }))),
+    h('button.btn.btn--sm.btn--danger', { type: 'submit' }, 'Registar'));
+  f.addEventListener('submit', (ev) => { ev.preventDefault(); submitting(f, async () => {
+    const d = formData(f);
+    const r = await post(`/v1/employees/${e.id}/status`, { to: d.to, reason: d.reason, version: e.version, ...(d.to !== 'ACTIVE' && d.effectiveDate ? { effectiveDate: d.effectiveDate } : {}) });
+    if (r.handoverId) { toast('Cessação pendente: passagem de testemunho aberta.'); return ctx.navigate('passagens/' + r.handoverId); }
+    toast('Estado actualizado.'); reload();
+  }); });
+  return h('details.card', { open: e.status === 'TERMINATION_PENDING' }, h('summary', h('strong', 'Saída')),
+    h('p.small.muted', 'A saída só fica concluída depois da passagem de testemunho: cada procedimento desta pessoa passa a ter novo dono.'),
+    e.status === 'TERMINATION_PENDING' && ctx.can('process.manage') ? h('p', h('a', { href: '#/passagens' }, 'Ver passagem de testemunho')) : null, f);
 }

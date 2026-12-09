@@ -22,6 +22,7 @@ import { dashboardRoutes } from './routes/dashboard.js';
 import { reportRoutes } from './routes/reports.js';
 import { recruitingRoutes } from './routes/recruiting.js';
 import { learningRoutes } from './routes/learning.js';
+import { knowledgeRoutes } from './routes/knowledge.js';
 import { webRoutes } from './web.js';
 
 export interface AppOptions { db: Db; cookieSecure: boolean; fieldKey: string; store: ObjectStore; scanners: Scanner[]; logger?: boolean; limits?: { loginPerIpPerMin?: number } }
@@ -84,6 +85,7 @@ export async function buildApp(o: AppOptions): Promise<FastifyInstance> {
   reportRoutes(app, o);
   recruitingRoutes(app, o);
   learningRoutes(app, o);
+  knowledgeRoutes(app, o);
   webRoutes(app);
   return app;
 }

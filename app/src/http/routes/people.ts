@@ -11,6 +11,7 @@ import { FieldCipher } from '../../crypto/field.js';
 import { conflict, forbidden, HttpError, notFound } from '../../errors.js';
 import { secured } from '../policy.js';
 import { parseCsv } from '../../people/csv.js';
+import { assertHandoverClosed, cancelOpenHandover, openHandover } from '../../knowledge/service.js';
 import {
   CONTRACT_TYPES, TRANSITIONS, assertCanRead, completeness, currentRecord, loadEmployeeOr404,
   managerCreatesCycle, mask, selfEmployeeId, today, visibleEmployeeIds,
@@ -227,13 +228,21 @@ export function peopleRoutes(app: FastifyInstance, o: AppOptions) {
     const d = b.effectiveDate ?? today();
     if (b.to === 'TERMINATION_PENDING' && d <= today()) throw new HttpError(400, 'date_must_be_future', 'Para saída futura indique uma data posterior a hoje; para saída imediata use TERMINATED.');
     const termDate = b.to === 'TERMINATION_PENDING' || b.to === 'TERMINATED' ? d : b.to === 'ACTIVE' ? null : e.termination_date;
+    // E6-D: a cessação exige passagem de testemunho concluída; a cessação pendente abre-a
+    if (b.to === 'TERMINATED') await assertHandoverClosed(tx, e.id);
     await tx.query('update employee set status = $2, termination_date = $3, version = version + 1, updated_at = now() where id = $1', [e.id, b.to, termDate]);
+    let handoverId: string | null = null;
+    if (b.to === 'TERMINATION_PENDING') {
+      const h = await openHandover(tx, p.tenantId, e.id, p.userId); handoverId = h.id;
+      if (h.created) await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'handover.opened', resourceType: 'handover', resourceId: h.id, diff: { employeeId: e.id }, ...ctx(req) });
+    }
+    if (b.to === 'ACTIVE' && e.status === 'TERMINATION_PENDING') await cancelOpenHandover(tx, e.id, p.userId);
     if (b.to === 'TERMINATED') {
       await tx.query('update employment_record set effective_to = greatest(effective_from + 1, $2::date + 1) where employee_id = $1 and effective_to is null', [e.id, d]);
       if (e.user_id) { await tx.query("update app_user set status = 'DISABLED' where id = $1", [e.user_id]); await revokeUserSessions(tx, e.user_id); }
     }
     await audit(tx, { tenantId: p.tenantId, actorId: p.userId, action: 'employee.status_changed', resourceType: 'employee', resourceId: e.id, diff: { from: e.status, to: b.to, reason: b.reason, effectiveDate: d }, ...ctx(req) });
-    return { id: e.id, status: b.to, version: e.version + 1 };
+    return { id: e.id, status: b.to, version: e.version + 1, handoverId };
   });
 
   // ---------------- portal do colaborador (E1-6) ----------------

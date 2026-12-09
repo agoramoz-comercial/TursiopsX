@@ -341,6 +341,42 @@ try {
   await employee.locator('.chip', { hasText: 'Aprovado' }).first().waitFor();
   step('supervisora confirmou e corrigiu pela grelha');
 
+  // ---------- 10. Procedimento do colaborador → saída → passagem de testemunho → cessação ----------
+  await employee.goto(BASE + '/app/#/procedimentos/novo'); await employee.reload();
+  await employee.getByLabel('Título').fill('Arquivo de facturas (sintético)');
+  const passos = employee.getByLabel(/^Passo \d/);
+  for (const [i, t] of ['Abrir a pasta partilhada "Facturas"', 'Renomear o PDF com data e fornecedor', 'Mover para a pasta do mês'].entries()) await passos.nth(i).fill(t);
+  await employee.getByLabel('Frequência').fill('Semanal, sexta-feira');
+  await employee.getByRole('button', { name: 'Guardar' }).click();
+  await toastSays(employee, /Procedimento guardado/);
+  await shot(employee, '26-procedimento-telemovel');
+  step('colaborador documentou um procedimento');
+  await admin.goto(BASE + '/app/#/colaboradores'); await admin.reload();
+  await admin.getByRole('link', { name: /Colaborador Sintético/ }).click();
+  await admin.getByText('Saída', { exact: true }).click();
+  await admin.getByLabel('Motivo').fill('Fim do contrato (sintético)');
+  await admin.getByRole('button', { name: 'Registar' }).click();
+  await toastSays(admin, /passagem de testemunho aberta/);
+  const proc = admin.locator('.ruled li', { hasText: 'Arquivo de facturas' });
+  await proc.getByLabel('Novo dono').selectOption({ label: 'Gestora Sintética' });
+  await proc.getByLabel('Nota').fill('Revisto com o titular');
+  await shot(admin, '27-passagem-testemunho');
+  await proc.getByRole('button', { name: 'Aceitar passagem' }).click();
+  await toastSays(admin, /Item concluído/);
+  for (let i = 0; i < 3; i++) {
+    await admin.locator('.ruled li').getByRole('button', { name: 'Marcar feito' }).first().click();
+    await toastSays(admin, /Item concluído/);
+  }
+  await admin.getByRole('button', { name: 'Concluir passagem' }).click();
+  await toastSays(admin, /Passagem concluída/);
+  await admin.goto(BASE + '/app/#/colaboradores'); await admin.reload();
+  await admin.getByRole('link', { name: /Colaborador Sintético/ }).click();
+  await admin.getByLabel('Mudar para').selectOption('TERMINATED');
+  await admin.getByLabel('Motivo').fill('Fim do contrato (sintético)');
+  await admin.getByRole('button', { name: 'Registar' }).click();
+  await toastSays(admin, /Estado actualizado/);
+  step('passagem concluída e cessação registada');
+
   // ---------- 7. Segurança básica da página ----------
   const res = await admin.request.get(BASE + '/app/');
   const csp = res.headers()['content-security-policy'] ?? '';

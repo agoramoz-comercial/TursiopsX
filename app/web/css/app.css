@@ -229,3 +229,7 @@ dl dt { margin-top: 10px; } dl dd { margin: 2px 0 0; }
 .card.ocean input, .card.ocean select, .card.ocean textarea, .card.ink input, .card.ink select, .card.ink textarea { color: var(--ink); background: var(--white); }
 .card.ocean .notice, .card.ink .notice, .card.ocean .form-error, .card.ink .form-error { color: var(--ink); }
 .card.ocean .hint, .card.ocean .small.muted { color: var(--white); opacity: .85; }
+
+/* E6-D procedimentos */
+ol.steps { padding-left: 1.4em; display: grid; gap: 10px; font-size: 1.05rem; }
+ol.steps li { padding-left: 4px; }
