@@ -10,7 +10,7 @@ export const CALIBRATION_GAP = 2;
 export const SIGNAL_MIN_N = 3;
 
 const key = z.string().regex(/^[a-z0-9_]{1,30}$/);
-export const CriterionIn = z.object({ key, label: z.string().trim().min(2).max(80), description: z.string().trim().min(10, 'Descreva o que conta como "cumpre" (mín. 10 caracteres).').max(500) });
+export const CriterionIn = z.object({ key, label: z.string().trim().min(2).max(80), description: z.string().trim().min(10, 'Descreva o que conta como "cumpre" (mín. 10 caracteres).').max(500), weight: z.number().int().min(1, 'Peso entre 1 e 5.').max(5, 'Peso entre 1 e 5.').default(1) });
 export type Criterion = z.infer<typeof CriterionIn>;
 export const RatingsIn = z.record(key, z.object({ score: z.number().int().min(1).max(5), evidence: z.string().trim().max(1000).default('') }));
 export type Ratings = z.infer<typeof RatingsIn>;
@@ -32,7 +32,12 @@ export const gaps = (criteria: Criterion[], sup: Ratings, ind: Ratings) =>
 /** Resultado sem divergência: média das duas vozes avaliadoras (a auto-avaliação informa, não pontua). */
 export const averageFinal = (criteria: Criterion[], sup: Ratings, ind: Ratings) =>
   Object.fromEntries(criteria.map((c) => [c.key, (sup[c.key]!.score + ind[c.key]!.score) / 2]));
-export const overall = (final: Record<string, number>) => { const v = Object.values(final); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null; };
+/** Resultado global: média ponderada pelos pesos fixados no ciclo (critérios antigos sem peso contam 1). */
+export const overall = (final: Record<string, number>, criteria: { key: string; weight?: number }[]) => {
+  let sum = 0, w = 0;
+  for (const c of criteria) { const v = final[c.key]; if (v == null) continue; const k = c.weight ?? 1; sum += v * k; w += k; }
+  return w ? Math.round((sum / w) * 100) / 100 : null;
+};
 
 const addDays = (n: number) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
@@ -91,12 +96,13 @@ export async function biasSignals(tx: Tx, cycleId: string) {
          from review r join review_cycle c on c.id = r.cycle_id
         where c.period_start < $2 and r.final is not null order by r.employee_id, c.period_start desc
      )
-     select cur.supervisor_employee_id, count(*)::int n from cur join prev on prev.employee_id = cur.employee_id
+     select cur.supervisor_employee_id, s.full_name, count(*)::int n from cur join prev on prev.employee_id = cur.employee_id
+       join employee s on s.id = cur.supervisor_employee_id
       where prev.contested and cur.score <= (select avg(value::numeric) from jsonb_each_text(prev.final)) - 1
-      group by 1`, [cycleId, cyc.period_start])).rows;
+      group by 1, 2`, [cycleId, cyc.period_start])).rows;
   return {
     note: 'Sinais para verificação humana. Não são conclusões nem penalizam ninguém automaticamente.',
     minReviews: SIGNAL_MIN_N, deviation,
-    retaliation: retaliation.map((r) => ({ supervisorEmployeeId: r.supervisor_employee_id, cases: r.n })),
+    retaliation: retaliation.map((r) => ({ supervisorEmployeeId: r.supervisor_employee_id, supervisor: r.full_name as string, cases: r.n })),
   };
 }

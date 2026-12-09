@@ -158,7 +158,7 @@ TEST_ADMIN_URL=postgres://postgres:...@localhost:5432/postgres npm test
 Pedidos de escrita exigem o cabeçalho `X-TX-Request: 1` (CSRF, junto com cookie `SameSite=Strict`).
 
 ## Limitações conhecidas (próximas iterações)
-- E6: LinkedIn só com partilha mais link (N1) e CSV (N2); emails a candidatos pelo `logSender`; o sinal de retaliação não mostra o nome do supervisor; revisão jurídica das perguntas 10–14 por fazer.
+- E6: LinkedIn só com partilha mais link (N1) e CSV (N2); emails a candidatos pelo `logSender`; revisão jurídica das perguntas 10–14 por fazer.
 - Interface web mínima: sem carregamento de documentos/contratos pelo RH, ausências, delegações, auditoria nem ajustes de saldo (continuam disponíveis na API). Sem QR code para o MFA (chave introduzida manualmente).
 - Fonte Inter Tight vem do Google Fonts (CSP permite `fonts.googleapis.com`/`fonts.gstatic.com`); auto-alojar antes de produção.
 - Emails de convite saem pelo `logSender` (não envia) até escolher o fornecedor de email transaccional; `PUBLIC_URL` define o link.

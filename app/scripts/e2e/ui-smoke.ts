@@ -359,9 +359,11 @@ try {
   await admin.getByLabel('Fim do período').fill('2027-06-30');
   for (const [i, [l, d]] of [['Qualidade', 'entregas sem erros que obriguem a refazer'], ['Prazos', 'cumpre os prazos acordados ou avisa antes'], ['Equipa', 'partilha informação e ajuda quando pedem']].entries()) {
     await admin.getByLabel('Critério').nth(i).fill(l); await admin.getByLabel('"Cumpre" quando…').nth(i).fill(d);
+    if (i === 0) await admin.getByLabel('Peso (1–5)').nth(i).fill('2');
   }
   await admin.getByRole('button', { name: 'Criar rascunho' }).click();
   await toastSays(admin, /Ciclo criado/);
+  await admin.getByText('Qualidade · peso 2').waitFor();
   await admin.getByLabel('Pessoa avaliada').selectOption({ label: 'Colaborador Sintético' });
   await admin.getByLabel('Revisor independente').selectOption({ label: 'Candidata Sintética' });
   await admin.getByRole('button', { name: 'Adicionar ao ciclo' }).click();
