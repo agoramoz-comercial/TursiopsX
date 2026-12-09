@@ -180,6 +180,53 @@ li::before{background:linear-gradient(135deg,#fff,#4a8dff);box-shadow:0 0 6px #4
 .g{background:rgba(8,14,32,.3)}
 .g.dark{background:rgba(5,9,20,.5)}
 h1 em{background:linear-gradient(90deg,#9cc8ff,#4a8dff);-webkit-background-clip:text;background-clip:text}
+
+/* ══ Estilo "Indigo Editorial" (referência do utilizador): índigo profundo, azul royal → violeta, arco de planeta, painéis sólidos ══ */
+html,body{background:#0a0826}
+.page{background:#0a0826}
+.bg{filter:none;inset:0}
+.bg::before,.page.p2 .bg::before{background:
+  radial-gradient(120% 90% at 100% 0%, rgba(43,76,255,.55), transparent 55%),
+  radial-gradient(80% 70% at 0% 100%, rgba(122,44,255,.45), transparent 60%),
+  linear-gradient(135deg,#0b0a2e 0%,#130d4a 45%,#1b0f5c 100%)}
+.page.p2 .bg::before{background:
+  radial-gradient(120% 90% at 0% 0%, rgba(43,76,255,.5), transparent 55%),
+  radial-gradient(80% 70% at 100% 100%, rgba(122,44,255,.5), transparent 60%),
+  linear-gradient(225deg,#0b0a2e 0%,#130d4a 45%,#1b0f5c 100%)}
+/* arco de "planeta" com aro luminoso */
+.bg::after{mix-blend-mode:normal;background:none;border-radius:50%;
+  width:150mm;height:150mm;left:auto;right:-55mm;top:-70mm;inset:auto -55mm auto auto;
+  box-shadow:inset 18px -14px 40px -10px rgba(180,150,255,.85), inset 4px -3px 6px rgba(255,255,255,.55), -30px 30px 90px -20px rgba(120,80,255,.55);
+  background:radial-gradient(circle at 30% 70%, rgba(40,20,120,.0), rgba(10,8,38,.65) 70%)}
+.page.p2 .bg::after{right:auto;left:-60mm;top:auto;bottom:-80mm;inset:auto auto -80mm -60mm;
+  box-shadow:inset -18px 14px 40px -10px rgba(180,150,255,.85), inset -4px 3px 6px rgba(255,255,255,.55), 30px -30px 90px -20px rgba(120,80,255,.55)}
+.veil{background:none}
+.wrap{border:0;border-radius:0;background:transparent;box-shadow:none;margin:0;height:100%;padding:7mm 9mm 5mm}
+.g,.g.dark{background:rgba(14,12,58,.72);border-radius:6px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(150,140,255,.22)}
+.g::before,.g::after{display:none}
+.g.hl,.g.dark.hl{background:linear-gradient(135deg,#2b4cff 0%,#5a2cff 60%,#7a3cff 100%);border-color:rgba(255,255,255,.25)}
+.g.hl p,.g.hl span{color:rgba(255,255,255,.88)}
+h1{font-weight:500;letter-spacing:-.03em}
+h1 em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff}
+h1 em::after{content:"";display:inline-block;width:2.2mm;height:2.2mm;margin-left:1mm;background:#8a6bff;vertical-align:baseline}
+h2{font-weight:600;letter-spacing:-.01em}
+h2::after{content:"";display:inline-block;width:1.3mm;height:1.3mm;margin-left:.8mm;background:#8a6bff}
+.n{display:inline-block;border:1px solid rgba(170,160,255,.7);border-radius:2px;padding:.2mm 1.4mm;color:#c9c2ff;font-weight:600;letter-spacing:.06em}
+.top{color:rgba(225,222,255,.8)}
+.top b{border-radius:2px;border-color:rgba(170,160,255,.8);background:rgba(43,76,255,.25)}
+.grad-c,.grad-v,.grad-g,.raise{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff}
+.big{color:#fff}
+.raise{color:#fff;font-weight:500}
+li::before{border-radius:0;width:1.4mm;height:1.4mm;background:#8a6bff;box-shadow:none}
+.tl::before{background:linear-gradient(#4a6bff,#8a6bff)}
+.tl li::before{border-radius:0;background:#8a6bff;box-shadow:none}
+.team li::before{background:#4a6bff}
+.foot::before{background:rgba(170,160,255,.6)}
+th{border-bottom-color:rgba(170,160,255,.3)}
+.yes,tr.us td:first-child,.pos{color:#7ff0c0!important}
+.mod i{color:#9fb4ff}
+.mod i.rm{color:#c9a8ff}
+.n{color:#c9c2ff}
 </style>
 </head>
 <body>
@@ -196,16 +243,16 @@ h1 em{background:linear-gradient(90deg,#9cc8ff,#4a8dff);-webkit-background-clip:
     <linearGradient id="wm-grey" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#A8A8A8"/><stop offset="1" stop-color="#F5F5F5"/></linearGradient>
     <linearGradient id="wm-x" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1A0B2E" stop-opacity=".15"/><stop offset=".35" stop-color="#1A0B2E"/><stop offset="1" stop-color="#A62BEB"/></linearGradient>
     <!-- vidro dos gráficos -->
-    <linearGradient id="gl-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff3ff" stop-opacity=".95"/><stop offset="1" stop-color="#2f5bff" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="gl-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d79bff" stop-opacity=".95"/><stop offset="1" stop-color="#a62beb" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="gl-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9be9" stop-opacity=".95"/><stop offset="1" stop-color="#ff4fd8" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="gl-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5ffc8" stop-opacity=".95"/><stop offset="1" stop-color="#39ff88" stop-opacity=".5"/></linearGradient>
-    <linearGradient id="gl-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe39a" stop-opacity=".95"/><stop offset="1" stop-color="#ffc845" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3be8ff" stop-opacity=".55"/><stop offset="1" stop-color="#a62beb" stop-opacity=".05"/></linearGradient>
-    <radialGradient id="orb-c" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#7ff3ff" stop-opacity=".75"/><stop offset="1" stop-color="#2f5bff" stop-opacity=".25"/></radialGradient>
-    <radialGradient id="orb-v" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#d79bff" stop-opacity=".75"/><stop offset="1" stop-color="#a62beb" stop-opacity=".25"/></radialGradient>
-    <radialGradient id="orb-m" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#ff9be9" stop-opacity=".75"/><stop offset="1" stop-color="#ff4fd8" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="gl-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8bff"/><stop offset="1" stop-color="#2b4cff"/></linearGradient>
+    <linearGradient id="gl-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98bff"/><stop offset="1" stop-color="#6a2cff"/></linearGradient>
+    <linearGradient id="gl-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c8ff"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+    <linearGradient id="gl-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#3f8cff"/></linearGradient>
+    <linearGradient id="gl-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7cdff"/><stop offset="1" stop-color="#7b86ff"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8bff" stop-opacity=".55"/><stop offset="1" stop-color="#6a2cff" stop-opacity=".05"/></linearGradient>
+    <radialGradient id="orb-c" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#9fb4ff" stop-opacity=".75"/><stop offset="1" stop-color="#2b4cff" stop-opacity=".25"/></radialGradient>
+    <radialGradient id="orb-v" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#b9a2ff" stop-opacity=".75"/><stop offset="1" stop-color="#a62beb" stop-opacity=".25"/></radialGradient>
+    <radialGradient id="orb-m" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#e1d6ff" stop-opacity=".75"/><stop offset="1" stop-color="#c9b6ff" stop-opacity=".25"/></radialGradient>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
 </svg>
@@ -291,9 +338,9 @@ h1 em{background:linear-gradient(90deg,#9cc8ff,#4a8dff);-webkit-background-clip:
             <text x="60" y="69" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="6.5">por ano</text>
           </svg>
           <div class="legend">
-            <div><i class="sw" style="color:#3be8ff;background:#3be8ff"></i><p><b>TAM · ~US$34M/ano</b><span>764 mil trabalhadores formais × US$3 por colaborador/mês, mais 25% de módulos.</span></p></div>
-            <div><i class="sw" style="color:#a62beb;background:#c98bff"></i><p><b>SAM · ~US$19M/ano</b><span>~420 mil trabalhadores em empresas com 10 ou mais colaboradores em Maputo, Beira e Nampula (pressuposto).</span></p></div>
-            <div><i class="sw" style="color:#ff4fd8;background:#ff4fd8"></i><p><b>SOM 2029 · ~US$1,0M de ARR</b><span>340 empresas × 65 colaboradores. É 5% do SAM.</span></p></div>
+            <div><i class="sw" style="color:#6f8bff;background:#6f8bff"></i><p><b>TAM · ~US$34M/ano</b><span>764 mil trabalhadores formais × US$3 por colaborador/mês, mais 25% de módulos.</span></p></div>
+            <div><i class="sw" style="color:#a62beb;background:#a98bff"></i><p><b>SAM · ~US$19M/ano</b><span>~420 mil trabalhadores em empresas com 10 ou mais colaboradores em Maputo, Beira e Nampula (pressuposto).</span></p></div>
+            <div><i class="sw" style="color:#c9b6ff;background:#c9b6ff"></i><p><b>SOM 2029 · ~US$1,0M de ARR</b><span>340 empresas × 65 colaboradores. É 5% do SAM.</span></p></div>
           </div>
         </div>
         <p class="src">Pressupostos próprios, com preços a validar em 10 entrevistas a Directores de RH. Câmbio de referência: 64 MZN/US$.</p>
@@ -403,11 +450,11 @@ h1 em{background:linear-gradient(90deg,#9cc8ff,#4a8dff);-webkit-background-clip:
               <text x="252" y="12" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">831k</text>
             </g>
             <!-- linha de custos -->
-            <polyline points="72,70 162,52 252,28" fill="none" stroke="#ffc845" stroke-width="1.6" stroke-dasharray="3 2" filter="url(#glow)"/>
-            <g fill="#ffc845"><circle cx="72" cy="70" r="2.2"/><circle cx="162" cy="52" r="2.2"/><circle cx="252" cy="28" r="2.2"/></g>
+            <polyline points="72,70 162,52 252,28" fill="none" stroke="#d9c8ff" stroke-width="1.6" stroke-dasharray="3 2" filter="url(#glow)"/>
+            <g fill="#d9c8ff"><circle cx="72" cy="70" r="2.2"/><circle cx="162" cy="52" r="2.2"/><circle cx="252" cy="28" r="2.2"/></g>
             <g fill="rgba(255,255,255,.75)" font-size="7.5" text-anchor="middle" font-weight="600"><text x="72" y="111">2027</text><text x="162" y="111">2028</text><text x="252" y="111">2029</text></g>
           </svg>
-          <div class="chartcap"><span><i style="background:#3be8ff"></i>Subscrições</span><span><i style="background:#c98bff"></i>Módulos</span><span><i style="background:#ff4fd8"></i>Implementação</span><span><i style="background:#ffc845"></i>Custos operacionais</span></div>
+          <div class="chartcap"><span><i style="background:#6f8bff"></i>Subscrições</span><span><i style="background:#a98bff"></i>Módulos</span><span><i style="background:#c9b6ff"></i>Implementação</span><span><i style="background:#d9c8ff"></i>Custos operacionais</span></div>
           <table class="fin" style="margin-top:2mm">
             <tr><th>Base</th><th>2027</th><th>2028</th><th>2029</th></tr>
             <tr><td>Empresas clientes (fim do ano)</td><td>40</td><td>150</td><td>340</td></tr>
@@ -427,7 +474,7 @@ h1 em{background:linear-gradient(90deg,#9cc8ff,#4a8dff);-webkit-background-clip:
       </div>
 
       <div class="col">
-        <div class="g dark">
+        <div class="g dark hl">
           <h2><span class="n">11</span>O investimento</h2>
           <div class="raise">US$600.000</div>
           <p style="margin-top:1.6mm">Ronda pré-seed em <strong>SAFE com cap pós-money de US$2,4M</strong>. Dá cerca de 19 meses de runway (queima média de ~US$32k/mês) até ARR de ~US$0,4M e à ronda seed.</p>
@@ -445,11 +492,11 @@ h1 em{background:linear-gradient(90deg,#9cc8ff,#4a8dff);-webkit-background-clip:
               <text x="40" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">600k</text>
             </svg>
             <div class="legend">
-              <div><i class="sw" style="color:#3be8ff;background:#3be8ff"></i><p><b>40% · Produto e IA</b></p></div>
-              <div><i class="sw" style="color:#a62beb;background:#c98bff"></i><p><b>30% · Vendas e marketing</b></p></div>
-              <div><i class="sw" style="color:#ff4fd8;background:#ff4fd8"></i><p><b>15% · Sucesso do cliente</b></p></div>
-              <div><i class="sw" style="color:#39ff88;background:#39ff88"></i><p><b>10% · Jurídico e segurança</b></p></div>
-              <div><i class="sw" style="color:#ffc845;background:#ffc845"></i><p><b>5% · Reserva</b></p></div>
+              <div><i class="sw" style="color:#6f8bff;background:#6f8bff"></i><p><b>40% · Produto e IA</b></p></div>
+              <div><i class="sw" style="color:#a62beb;background:#a98bff"></i><p><b>30% · Vendas e marketing</b></p></div>
+              <div><i class="sw" style="color:#c9b6ff;background:#c9b6ff"></i><p><b>15% · Sucesso do cliente</b></p></div>
+              <div><i class="sw" style="color:#3f8cff;background:#3f8cff"></i><p><b>10% · Jurídico e segurança</b></p></div>
+              <div><i class="sw" style="color:#d9c8ff;background:#d9c8ff"></i><p><b>5% · Reserva</b></p></div>
             </div>
           </div>
         </div>
